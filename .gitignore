@@ -1,0 +1,14 @@
+.venv/
+models/
+manuals/
+build/
+state/
+host.txt
+__pycache__/
+coco/hirestxt/*.o
+coco/hirestxt/*.d
+coco/hirestxt/*.a
+cococode.dsk
+*.dsk
+*.rom
+*.ROM

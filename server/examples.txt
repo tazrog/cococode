@@ -1,0 +1,1339 @@
+# made by train/build_examples.py
+= a lunar lander game / land a spaceship on the moon with thrust and fuel / moon landing simulation
+10 REM LUNAR LANDER
+20 CLS:H=500:V=0:F=120:T=0
+30 PRINT "LAND AT 5 OR LESS. FUEL IS LIMITED."
+40 PRINT:PRINT "TIME";T;"HEIGHT";INT(H);"SPEED";INT(V*10)/10
+50 PRINT "FUEL";F;
+60 INPUT "BURN (0-20)";B
+70 IF B<0 OR B>20 THEN 60
+80 IF B>F THEN B=F
+90 F=F-B:T=T+1
+100 V=V+5-B*.7:H=H-V
+110 IF H>0 THEN 40
+120 PRINT:PRINT "TOUCHDOWN AT SPEED";INT(V*10)/10
+130 IF V<=5 THEN PRINT "PERFECT LANDING!":PLAY "T8O3CEGO4C":GOTO 160
+140 IF V<=15 THEN PRINT "ROUGH, BUT YOU LIVE.":GOTO 160
+150 PRINT "YOU MADE A NEW CRATER.":SOUND 10,10
+160 INPUT "AGAIN (Y/N)";A$:IF LEFT$(A$,1)="Y" THEN 20
+
+= a snake game / snake that grows when it eats food / nibbles game with arrow keys
+10 REM SNAKE
+20 CLEAR 200:X=RND(-TIMER):DIM P(511):CLS0
+30 FOR I=0 TO 31:POKE 1024+I,175:POKE 1504+I,175:NEXT I
+40 FOR I=1 TO 14:POKE 1024+I*32,175:POKE 1055+I*32,175:NEXT I
+50 H=3:T=0:FOR I=0 TO 3:P(I)=1292+I:POKE P(I),159:NEXT I
+60 L=P(3):D=1:S=0:GOSUB 200
+70 A$=INKEY$
+80 IF A$=CHR$(8) AND D<>1 THEN D=-1
+90 IF A$=CHR$(9) AND D<>-1 THEN D=1
+100 IF A$=CHR$(94) AND D<>32 THEN D=-32
+110 IF A$=CHR$(10) AND D<>-32 THEN D=32
+120 L=L+D:C=PEEK(L)
+130 IF C=191 THEN S=S+10:SOUND 180,1:GOSUB 200:GOTO 150
+140 POKE P(T),128:T=T+1:IF T>511 THEN T=0
+150 IF C=175 OR C=159 THEN 180
+160 H=H+1:IF H>511 THEN H=0
+170 P(H)=L:POKE L,159:GOTO 70
+180 SOUND 20,6:PRINT@235,"GAME OVER";:PRINT@267,"SCORE";S;
+190 END
+200 F=1024+RND(478):IF PEEK(F)<>128 THEN 200
+210 POKE F,191:RETURN
+
+= a space invaders style shooter / alien shooting game / shoot the aliens with a laser base
+10 REM INVADERS
+20 CLS:X=RND(-TIMER):P=16:S=0:L=3:F=0
+30 DIM A(5),B(5):FOR I=1 TO 5:A(I)=I*5:B(I)=RND(3):NEXT I
+40 PRINT@0,"SCORE";S;"LIVES";L;
+50 A$=INKEY$
+60 IF A$=CHR$(8) AND P>1 THEN P=P-1
+70 IF A$=CHR$(9) AND P<29 THEN P=P+1
+80 IF A$=" " AND F=0 THEN F=14:G=P:SOUND 220,1
+90 PRINT@480+P-1," A ";
+100 I=RND(5):PRINT@B(I)*32+A(I)," ";
+110 B(I)=B(I)+1:A(I)=A(I)+RND(3)-2
+120 IF A(I)<1 THEN A(I)=1
+130 IF A(I)>30 THEN A(I)=30
+140 IF B(I)>14 THEN B(I)=1:L=L-1:SOUND 20,3:PRINT@0,"SCORE";S;"LIVES";L;:IF L=0 THEN 230
+150 PRINT@B(I)*32+A(I),"W";
+160 IF F=0 THEN 50
+170 IF F<14 THEN PRINT@F*32+G," ";
+180 F=F-1:IF F<1 THEN F=0:GOTO 50
+190 H=0:FOR I=1 TO 5:IF B(I)=F AND ABS(A(I)-G)<2 THEN H=I
+200 NEXT I:IF H=0 THEN PRINT@F*32+G,"!";:GOTO 50
+210 PRINT@B(H)*32+A(H)," ";:SOUND 100,1:S=S+10:B(H)=1:A(H)=RND(29):F=0
+220 GOTO 40
+230 CLS:PRINT@235,"GAME OVER":PRINT@267,"SCORE";S
+
+= a pong game / one player ball and paddle game / bouncing ball with a paddle
+10 REM PADDLE
+20 CLS0:X=RND(-TIMER):S=0:M=3:P=28
+30 FOR I=0 TO 63:SET(I,0,3):NEXT I
+40 FOR I=0 TO 31:SET(0,I,3):SET(63,I,3):NEXT I
+50 X=RND(50)+5:Y=5:DX=1:DY=1
+60 FOR I=P TO P+7:SET(I,30,4):NEXT I
+70 A$=INKEY$
+80 IF PEEK(343)=247 AND P>2 THEN P=P-2:SET(P,30,4):SET(P+1,30,4):RESET(P+8,30):RESET(P+9,30)
+90 IF PEEK(344)=247 AND P<53 THEN RESET(P,30):RESET(P+1,30):P=P+2:SET(P+6,30,4):SET(P+7,30,4)
+100 RESET(X,Y):X=X+DX:Y=Y+DY
+110 IF X<2 OR X>61 THEN DX=-DX:SOUND 150,1
+120 IF Y<2 THEN DY=1:SOUND 150,1
+130 IF Y<29 THEN 170
+140 IF X>=P-1 AND X<=P+8 THEN DY=-1:Y=28:S=S+1:SOUND 200,1:GOTO 170
+150 M=M-1:SOUND 20,5:IF M=0 THEN 190
+160 GOTO 50
+170 SET(X,Y,2):GOTO 70
+190 CLS:PRINT@235,"GAME OVER":PRINT@265,"YOU HIT IT";S;"TIMES"
+
+= a blackjack card game / play twenty one against the dealer / card game with betting
+10 REM BLACKJACK
+20 CLEAR 500:X=RND(-TIMER):M=100
+30 CLS:IF M<1 THEN PRINT "YOU ARE BROKE!":END
+40 PRINT "YOU HAVE $";M:INPUT "BET (0 QUITS)";B
+50 IF B=0 THEN END
+60 IF B<0 OR B>M THEN 40
+70 T=0:A=0:D=0:E=0
+80 PRINT "YOU GET ";:GOSUB 500:GOSUB 600:PRINT "YOU GET ";:GOSUB 500:GOSUB 600
+90 PRINT "DEALER SHOWS ";:GOSUB 500:GOSUB 700
+100 PRINT "YOUR TOTAL IS";T
+110 IF T>21 THEN PRINT "BUST!":M=M-B:GOTO 300
+120 INPUT "HIT OR STAND (H/S)";A$
+130 IF LEFT$(A$,1)="H" THEN PRINT "YOU GET ";:GOSUB 500:GOSUB 600:GOTO 100
+140 IF D<17 THEN PRINT "DEALER GETS ";:GOSUB 500:GOSUB 700:GOTO 140
+150 PRINT "DEALER HAS";D
+160 IF D>21 OR T>D THEN PRINT "YOU WIN!":M=M+B:GOTO 300
+170 IF T=D THEN PRINT "A TIE.":GOTO 300
+180 PRINT "DEALER WINS.":M=M-B
+300 INPUT "PRESS ENTER";A$:GOTO 30
+500 C=RND(13):V=C:IF C>10 THEN V=10
+510 IF C=1 THEN V=11:PRINT "AN ACE":RETURN
+520 IF C<11 THEN PRINT "A";C:RETURN
+530 PRINT "A ";MID$("JACK QUEENKING ",(C-11)*5+1,5):RETURN
+600 T=T+V:IF V=11 THEN A=A+1
+610 IF T>21 AND A>0 THEN T=T-10:A=A-1:GOTO 610
+620 RETURN
+700 D=D+V:IF V=11 THEN E=E+1
+710 IF D>21 AND E>0 THEN D=D-10:E=E-1:GOTO 710
+720 RETURN
+
+= an address book saved on disk / keep names and phone numbers on disk / phone book database
+10 REM PHONE BOOK
+20 CLEAR 4000:DIM N$(100),P$(100):N=0
+30 CLS:PRINT "PHONE BOOK -";N;"ENTRIES":PRINT
+40 PRINT "1 ADD":PRINT "2 LIST":PRINT "3 FIND":PRINT "4 SAVE":PRINT "5 LOAD":PRINT "6 QUIT"
+50 INPUT "CHOICE";C:IF C<1 OR C>6 THEN 30
+60 ON C GOSUB 100,200,300,400,500,600
+70 INPUT "PRESS ENTER";A$:GOTO 30
+100 IF N=100 THEN PRINT "FULL":RETURN
+110 N=N+1:LINE INPUT "NAME: ";N$(N):LINE INPUT "PHONE: ";P$(N):RETURN
+200 IF N=0 THEN PRINT "NOTHING YET":RETURN
+210 FOR I=1 TO N:PRINT N$(I);TAB(18);P$(I)
+220 IF I/12=INT(I/12) THEN INPUT "MORE";A$
+230 NEXT I:RETURN
+300 LINE INPUT "FIND: ";F$:K=0
+310 FOR I=1 TO N:IF INSTR(1,N$(I),F$)>0 THEN PRINT N$(I);TAB(18);P$(I):K=1
+320 NEXT I:IF K=0 THEN PRINT "NOT FOUND"
+330 RETURN
+400 OPEN "O",#1,"PHONE/DAT":PRINT#1,N
+410 FOR I=1 TO N:PRINT#1,N$(I):PRINT#1,P$(I):NEXT I
+420 CLOSE#1:PRINT "SAVED":RETURN
+500 INPUT "LOAD FROM DISK (Y/N)";A$:IF A$<>"Y" THEN RETURN
+510 OPEN "I",#1,"PHONE/DAT":INPUT#1,N
+520 FOR I=1 TO N:LINE INPUT#1,N$(I):LINE INPUT#1,P$(I):NEXT I
+530 CLOSE#1:PRINT N;"LOADED":RETURN
+600 END
+
+= a mandelbrot fractal / draw the mandelbrot set / fractal picture
+10 REM MANDELBROT, SLOW BUT PRETTY
+20 PMODE 3,1:PCLS 1:SCREEN 1,0
+30 FOR Y=0 TO 95 STEP 2:B=(Y-96)/80
+40 FOR X=0 TO 255 STEP 2:A=(X-176)/85
+50 U=0:V=0:N=0
+60 T=U*U-V*V+A:V=2*U*V+B:U=T:N=N+1
+70 IF U*U+V*V<4 AND N<15 THEN 60
+80 IF N=15 THEN C=4 ELSE C=N-INT(N/3)*3+1
+90 PSET(X,Y,C):PSET(X,191-Y,C)
+100 NEXT X,Y
+110 IF INKEY$="" THEN 110
+
+= a text adventure game / explore a haunted house and find the treasure / dungeon adventure with rooms and items
+10 REM HAUNTED HOUSE
+20 CLEAR 1500:DIM R$(6),M(6,4)
+30 FOR I=1 TO 6:READ R$(I):FOR J=1 TO 4:READ M(I,J):NEXT J,I
+40 R=1:K=4:G=6:CLS:PRINT "FIND THE GOLD AND GET OUT!"
+50 PRINT:PRINT "YOU ARE IN ";R$(R);"."
+60 IF K=R THEN PRINT "THERE IS A KEY HERE."
+70 IF G=R THEN PRINT "THERE IS GOLD HERE!"
+80 PRINT "YOU CAN GO:";
+90 FOR J=1 TO 4:IF M(R,J)>0 THEN PRINT " ";MID$("NSEW",J,1);
+100 NEXT J:PRINT
+110 INPUT "WHAT NOW";A$:A$=LEFT$(A$,1)
+120 IF A$="T" THEN 200
+130 IF A$="Q" THEN END
+140 J=INSTR(1,"NSEW",A$):IF J=0 OR A$="" THEN PRINT "USE N, S, E, W, TAKE OR QUIT":GOTO 50
+150 D=M(R,J):IF D=0 THEN PRINT "THERE IS NO DOOR THERE.":GOTO 50
+160 IF D=6 AND K>0 THEN PRINT "THE CELLAR IS LOCKED.":GOTO 50
+170 R=D:IF R=1 AND G=0 THEN PRINT "YOU ESCAPE WITH THE GOLD!":PLAY "T5O3CEGO4C":END
+180 GOTO 50
+200 IF K=R THEN K=0:PRINT "YOU HAVE THE KEY.":GOTO 50
+210 IF G=R THEN G=0:PRINT "THE GOLD IS YOURS. RUN!":GOTO 50
+220 PRINT "NOTHING TO TAKE.":GOTO 50
+300 DATA THE FRONT HALL,2,0,3,0
+310 DATA A DUSTY LIBRARY,0,1,4,0
+320 DATA THE KITCHEN,4,0,6,1
+330 DATA A DARK BEDROOM,0,3,5,2
+340 DATA A COLD ATTIC,0,0,0,4
+350 DATA THE CELLAR,0,0,0,3
+
+= a digital clock with big numbers / clock with seconds on the screen / show the time in the middle of the screen
+10 CLS:INPUT "HOUR (1-12)";H:INPUT "MINUTE";M:S=0
+20 IF H<1 OR H>12 OR M<0 OR M>59 THEN 10
+30 CLS:TIMER=0
+40 T$=RIGHT$("0"+MID$(STR$(H),2),2)+":"+RIGHT$("0"+MID$(STR$(M),2),2)+":"+RIGHT$("0"+MID$(STR$(S),2),2)
+50 PRINT@236,T$;
+60 IF TIMER<60 THEN 60
+70 TIMER=TIMER-60:S=S+1
+80 IF S>59 THEN S=0:M=M+1
+90 IF M>59 THEN M=0:H=H+1
+100 IF H>12 THEN H=1
+110 GOTO 40
+
+= an analog clock drawn with graphics / clock face with moving hands / round clock with hands
+10 INPUT "HOUR";H:INPUT "MINUTE";M:S=0
+20 PMODE 4,1:PCLS:SCREEN 1,1:COLOR 5,0
+30 CIRCLE(128,96),90:P=6.28318
+40 FOR I=1 TO 12:A=I*P/12
+50 LINE(128+80*SIN(A),96-80*COS(A))-(128+88*SIN(A),96-88*COS(A)),PSET
+60 NEXT I:TIMER=0
+70 A=(M+S/60)*P/60:B=(H+M/60)*P/12:C=S*P/60
+80 X=128+70*SIN(A):Y=96-70*COS(A):U=128+45*SIN(B):V=96-45*COS(B)
+90 J=128+75*SIN(C):K=96-75*COS(C)
+100 LINE(128,96)-(X,Y),PSET:LINE(128,96)-(U,V),PSET:LINE(128,96)-(J,K),PSET
+110 IF TIMER<60 THEN 110
+120 TIMER=TIMER-60:LINE(128,96)-(X,Y),PRESET:LINE(128,96)-(U,V),PRESET:LINE(128,96)-(J,K),PRESET
+130 S=S+1:IF S>59 THEN S=0:M=M+1:IF M>59 THEN M=0:H=H+1
+140 GOTO 70
+
+= a starfield / stars flying past in space / warp speed star animation
+10 X=RND(-TIMER):DIM X(15),Y(15),Z(15)
+20 PMODE 4,1:PCLS 0:SCREEN 1,1
+30 FOR I=0 TO 15:GOSUB 100:NEXT I
+40 FOR I=0 TO 15
+50 PRESET(128+X(I)/Z(I),96+Y(I)/Z(I))
+60 Z(I)=Z(I)-.15:IF Z(I)<.2 THEN GOSUB 100
+70 U=128+X(I)/Z(I):V=96+Y(I)/Z(I)
+80 IF U<0 OR U>255 OR V<0 OR V>191 THEN GOSUB 100 ELSE PSET(U,V,5)
+90 NEXT I:GOTO 40
+100 X(I)=RND(200)-100:Y(I)=RND(150)-75:Z(I)=1+RND(0)*2:RETURN
+
+= a bar chart from numbers i type / bar graph with labels / graph my monthly sales
+10 REM BAR CHART
+20 CLS:INPUT "HOW MANY BARS (2-12)";N:IF N<2 OR N>12 THEN 20
+30 DIM V(12):M=0
+40 FOR I=1 TO N:PRINT "VALUE";I;:INPUT V(I)
+50 IF V(I)<0 THEN V(I)=0
+60 IF V(I)>M THEN M=V(I)
+70 NEXT I:IF M=0 THEN M=1
+80 PMODE 3,1:PCLS 1:SCREEN 1,0
+90 COLOR 4,1:LINE(10,10)-(10,180),PSET:LINE-(250,180),PSET
+100 W=INT(236/N)
+110 FOR I=1 TO N
+120 H=INT(V(I)/M*165):COLOR I-INT(I/3)*3+2,1
+130 IF H>0 THEN LINE(12+(I-1)*W,178-H)-(12+I*W-6,178),PSET,BF
+140 NEXT I
+150 IF INKEY$="" THEN 150
+
+= draw the american flag / us flag with stars and stripes / flag picture
+10 PMODE 3,1:PCLS 5:SCREEN 1,1
+20 COLOR 8,5
+30 FOR I=0 TO 12 STEP 2
+40 LINE(20,20+I*11)-(235,30+I*11),PSET,BF
+50 NEXT I
+60 COLOR 6,5:LINE(20,20)-(110,96),PSET,BF
+70 FOR R=0 TO 8:N=6:IF R-INT(R/2)*2=1 THEN N=5
+80 FOR I=1 TO N
+90 X=14+I*15+(6-N)*7:Y=25+R*8
+100 PSET(X,Y,5):PSET(X-2,Y,5):PSET(X+2,Y,5):PSET(X,Y-2,5):PSET(X,Y+2,5)
+110 NEXT I,R
+120 IF INKEY$="" THEN 120
+
+= a rocket launch animation / rocket ship taking off / animate a rocket with flames
+10 PMODE 4,1:PCLS:SCREEN 1,1
+20 DIM A(20,60)
+30 DRAW "BM10,2F6D24F4D6L20U6E4U24E6"
+40 PAINT(10,12),5,5
+50 GET(0,0)-(20,60),A,G:PCLS
+60 LINE(0,180)-(255,180),PSET
+70 PUT(118,120)-(138,180),A,PSET
+80 FOR I=5 TO 1 STEP -1:SOUND 100,4:NEXT I
+90 Y=120
+100 FOR I=1 TO 6:X=123+RND(10):LINE(X,Y+42)-(X,Y+42+RND(15)),PSET:NEXT I
+110 SOUND RND(20),1
+120 Y=Y-4:PUT(118,Y)-(138,Y+60),A,PSET
+130 IF Y>4 THEN 100
+140 PLAY "T8O3CEG"
+150 IF INKEY$="" THEN 150
+
+= a typing tutor / typing speed test / test how fast i type words
+10 REM TYPING TEST
+20 CLEAR 500:X=RND(-TIMER):DIM W$(12):FOR I=1 TO 12:READ W$(I):NEXT I
+30 CLS:PRINT "TYPE EACH WORD AND PRESS ENTER":INPUT "READY";A$
+40 R=0:C=0:TIMER=0
+50 FOR I=1 TO 10
+60 W$=W$(RND(12)):PRINT W$:LINE INPUT "> ";A$
+70 IF A$=W$ THEN R=R+1:C=C+LEN(W$) ELSE SOUND 30,2
+80 NEXT I
+90 T=TIMER/60:IF T=0 THEN T=1
+100 PRINT:PRINT R;"OF 10 RIGHT IN";INT(T);"SECONDS"
+110 PRINT "SPEED:";INT(C/5/T*60);"WORDS A MINUTE"
+120 DATA COMPUTER,KEYBOARD,PROGRAM,SCREEN,MEMORY,CASSETTE,JOYSTICK,PRINTER,COLOR,MUSIC,SPACE,ROCKET
+
+= simon game / repeat the color and sound pattern / memory game with tones and colors
+10 REM SIMON
+20 X=RND(-TIMER):DIM S(50):N=0
+30 CLS0:FOR I=1 TO 4:PRINT@(I-1)*8+2,I;:NEXT I
+40 N=N+1:S(N)=RND(4)
+50 FOR T=1 TO 300:NEXT T
+60 FOR I=1 TO N:K=S(I):GOSUB 200:NEXT I
+70 FOR I=1 TO N
+80 A$=INKEY$:IF A$="" THEN 80
+90 K=VAL(A$):IF K<1 OR K>4 THEN 80
+100 GOSUB 200:IF K<>S(I) THEN 130
+110 NEXT I
+120 IF N<50 THEN 40
+130 SOUND 10,8:PRINT@480,"YOU REMEMBERED";N-1;
+140 END
+200 FOR J=3 TO 10:PRINT@J*32+(K-1)*8,STRING$(7,CHR$(143+K*16));:NEXT J
+210 SOUND K*40+40,3
+220 FOR J=3 TO 10:PRINT@J*32+(K-1)*8,STRING$(7,CHR$(128));:NEXT J
+230 RETURN
+
+= a maze you walk through / maze game with arrow keys / make a random maze
+10 REM MAZE
+20 X=RND(-TIMER):CLS:DIM D(4),S(120):D(1)=2:D(2)=-2:D(3)=64:D(4)=-64
+30 FOR I=1024 TO 1503:POKE I,175:NEXT I
+40 P=1057:POKE P,128:N=0
+50 K=RND(4):F=0
+60 FOR I=1 TO 4
+70 Q=P+D(K):R=INT((Q-1024)/32):C=Q-1024-R*32
+80 IF R>0 AND R<14 AND C>0 AND C<30 THEN IF PEEK(Q)=175 THEN F=1:I=4:GOTO 100
+90 K=K+1:IF K>4 THEN K=1
+100 NEXT I
+110 IF F=1 THEN POKE P+D(K)/2,128:POKE Q,128:N=N+1:S(N)=P:P=Q:GOTO 50
+120 IF N>0 THEN P=S(N):N=N-1:GOTO 50
+130 P=1057:G=1024+13*32+29:POKE G,191:POKE P,159:M=0
+140 PRINT@480,"ARROWS MOVE. REACH THE RED.";
+150 A$=INKEY$:IF A$="" THEN 150
+160 D=0:IF A$=CHR$(8) THEN D=-1
+170 IF A$=CHR$(9) THEN D=1
+180 IF A$=CHR$(94) THEN D=-32
+190 IF A$=CHR$(10) THEN D=32
+200 IF D=0 OR PEEK(P+D)=175 THEN 150
+210 POKE P,128:P=P+D:POKE P,159:M=M+1
+220 IF P<>G THEN 150
+230 PRINT@480,"OUT IN";M;"MOVES!             ";:PLAY "T6O3CEGO4C"
+
+= a state capitals quiz / geography quiz with capitals / quiz game with multiple questions and score
+10 REM CAPITALS QUIZ
+20 CLEAR 800:X=RND(-TIMER):N=10:DIM S$(10),C$(10),U(10)
+30 FOR I=1 TO N:READ S$(I),C$(I):NEXT I
+40 CLS:R=0:PRINT "NAME THE CAPITAL CITY":PRINT
+50 FOR Q=1 TO N
+60 K=RND(N):IF U(K)=1 THEN 60
+70 U(K)=1:PRINT S$(K);:INPUT A$
+80 IF A$=C$(K) THEN PRINT "RIGHT!":R=R+1:SOUND 200,2 ELSE PRINT "NO, IT IS ";C$(K):SOUND 30,4
+90 NEXT Q
+100 PRINT:PRINT "YOU GOT";R;"OF";N
+110 DATA TEXAS,AUSTIN,OHIO,COLUMBUS,UTAH,SALT LAKE CITY,MAINE,AUGUSTA,FLORIDA,TALLAHASSEE
+120 DATA CALIFORNIA,SACRAMENTO,NEVADA,CARSON CITY,GEORGIA,ATLANTA,IOWA,DES MOINES,HAWAII,HONOLULU
+
+= tic tac toe for two players / noughts and crosses against a friend
+10 REM TIC TAC TOE
+20 DIM B(9),L(8,3):FOR I=1 TO 8:FOR J=1 TO 3:READ L(I,J):NEXT J,I
+30 FOR I=1 TO 9:B(I)=0:NEXT I:P=1:N=0
+40 CLS:FOR I=1 TO 9:R=INT((I-1)/3):C=I-1-R*3
+50 PRINT@(R*2+3)*32+C*4+10,MID$(MID$(STR$(I),2)+"XO",B(I)+1,1);
+60 IF C<2 THEN PRINT@(R*2+3)*32+C*4+12,"!";
+70 NEXT I
+80 IF W>0 THEN PRINT@384,MID$("XO",W,1);" WINS!":END
+90 IF N=9 THEN PRINT@384,"A DRAW":END
+100 PRINT@384,MID$("XO",P,1);:INPUT " MOVES TO (1-9)";M
+110 IF M<1 OR M>9 THEN 40
+120 IF B(M)>0 THEN SOUND 30,2:GOTO 40
+130 B(M)=P:N=N+1:W=0
+140 FOR I=1 TO 8:IF B(L(I,1))=P AND B(L(I,2))=P AND B(L(I,3))=P THEN W=P
+150 NEXT I:P=3-P:GOTO 40
+160 DATA 1,2,3,4,5,6,7,8,9,1,4,7,2,5,8,3,6,9,1,5,9,3,5,7
+
+= conways game of life / game of life cells
+10 REM LIFE ON A SMALL FIELD
+20 X=RND(-TIMER):W=16:H=12:DIM A(17,13),N(17,13):CLS0
+30 FOR Y=1 TO H:FOR X=1 TO W:A(X,Y)=RND(2)-1:NEXT X,Y
+40 G=0
+50 FOR Y=1 TO H:FOR X=1 TO W
+60 IF A(X,Y)=1 THEN SET(X+20,Y+8,2) ELSE RESET(X+20,Y+8)
+70 NEXT X,Y:G=G+1:PRINT@480,"GENERATION";G;
+80 FOR Y=1 TO H:FOR X=1 TO W
+90 N(X,Y)=A(X-1,Y-1)+A(X,Y-1)+A(X+1,Y-1)+A(X-1,Y)+A(X+1,Y)+A(X-1,Y+1)+A(X,Y+1)+A(X+1,Y+1)
+100 NEXT X,Y
+110 FOR Y=1 TO H:FOR X=1 TO W
+120 IF N(X,Y)=3 THEN A(X,Y)=1 ELSE IF N(X,Y)<>2 THEN A(X,Y)=0
+130 NEXT X,Y:GOTO 50
+
+= a christmas tree with lights / draw a christmas tree and play a carol / holiday card
+10 PMODE 3,1:PCLS 3:SCREEN 1,0
+20 COLOR 1,3
+30 FOR I=0 TO 2:Y=20+I*40
+40 LINE(128,Y)-(88-I*15,Y+55),PSET:LINE-(168+I*15,Y+55),PSET:LINE-(128,Y),PSET
+50 PAINT(128,Y+45),1,1:NEXT I
+60 COLOR 4,3:LINE(118,156)-(138,180),PSET,BF
+70 CIRCLE(128,17),6,2:PAINT(128,17),2,2
+80 PLAY "T4O3L4EEL2EL4EEL2EL4EGCDL1E"
+90 X=100+RND(56):Y=60+RND(90)
+100 IF PPOINT(X,Y)<>3 THEN CIRCLE(X,Y),2,RND(2)*2
+110 IF INKEY$="" THEN 90
+
+= a budget program / track my spending by category / household expenses with a total
+10 REM BUDGET
+20 CLEAR 1000:DIM C$(6),T(6):FOR I=1 TO 6:READ C$(I):NEXT I
+30 CLS:PRINT "BUDGET":PRINT:S=0
+40 FOR I=1 TO 6:PRINT I;C$(I);TAB(16);:PRINT USING "$$####.##";T(I):S=S+T(I):NEXT I
+50 PRINT " TOTAL";TAB(16);:PRINT USING "$$####.##";S:PRINT
+60 INPUT "CATEGORY (0 ENDS)";C:IF C=0 THEN END
+70 IF C<1 OR C>6 THEN 30
+80 INPUT "AMOUNT SPENT";A:T(C)=T(C)+A:GOTO 30
+90 DATA FOOD,RENT,CAR,CLOTHES,FUN,OTHER
+
+= a high score table saved to disk / keep high scores on disk / save the top five scores
+10 REM HIGH SCORES
+20 CLEAR 800:DIM N$(6),S(6)
+30 INPUT "IS THERE A SCORE FILE (Y/N)";A$
+40 IF A$<>"Y" THEN FOR I=1 TO 5:N$(I)="NOBODY":S(I)=0:NEXT I:GOTO 70
+50 OPEN "I",#1,"HISCORE/DAT"
+60 FOR I=1 TO 5:INPUT#1,N$(I),S(I):NEXT I:CLOSE#1
+70 INPUT "YOUR NAME";P$:INPUT "YOUR SCORE";P
+80 K=6:FOR I=5 TO 1 STEP -1:IF P>S(I) THEN K=I
+90 NEXT I:IF K=6 THEN 120
+100 IF K<5 THEN FOR I=5 TO K+1 STEP -1:N$(I)=N$(I-1):S(I)=S(I-1):NEXT I
+110 N$(K)=P$:S(K)=P
+120 CLS:PRINT "HIGH SCORES":PRINT
+130 FOR I=1 TO 5:PRINT I;N$(I);TAB(20);S(I):NEXT I
+140 OPEN "O",#1,"HISCORE/DAT"
+150 FOR I=1 TO 5:PRINT#1,N$(I):PRINT#1,S(I):NEXT I:CLOSE#1
+
+= a 3d rotating cube / spinning wireframe cube / rotate a cube
+10 DIM X(7),Y(7),Z(7),U(7),V(7),P(7),Q(7)
+20 FOR I=0 TO 7:X(I)=-1:IF I AND 1 THEN X(I)=1
+30 Y(I)=-1:IF I AND 2 THEN Y(I)=1
+40 Z(I)=-1:IF I AND 4 THEN Z(I)=1
+50 NEXT I:PMODE 4,1:PCLS:SCREEN 1,1:A=0
+60 C=COS(A):S=SIN(A)
+70 FOR I=0 TO 7
+80 F=X(I)*C-Z(I)*S:G=X(I)*S+Z(I)*C:H=Y(I)*C-G*S:G=Y(I)*S+G*C+4
+90 P(I)=128+F*180/G:Q(I)=96+H*180/G:NEXT I
+100 PCLS:FOR I=0 TO 7
+110 IF (I AND 1)=0 THEN LINE(P(I),Q(I))-(P(I+1),Q(I+1)),PSET
+120 IF (I AND 2)=0 THEN LINE(P(I),Q(I))-(P(I+2),Q(I+2)),PSET
+130 IF (I AND 4)=0 THEN LINE(P(I),Q(I))-(P(I+4),Q(I+4)),PSET
+140 NEXT I:A=A+.15:GOTO 60
+
+= a word scramble game / unscramble the letters / anagram puzzle
+10 REM WORD SCRAMBLE
+20 CLEAR 500:X=RND(-TIMER):DIM W$(10):FOR I=1 TO 10:READ W$(I):NEXT I:S=0
+30 W$=W$(RND(10)):A$=W$:B$=""
+40 IF LEN(A$)=0 THEN 70
+50 K=RND(LEN(A$)):B$=B$+MID$(A$,K,1)
+60 A$=LEFT$(A$,K-1)+MID$(A$,K+1):GOTO 40
+70 IF B$=W$ THEN 30
+80 CLS:PRINT "UNSCRAMBLE THIS: ";B$:PRINT
+90 FOR T=3 TO 1 STEP -1
+100 PRINT T;"TRIES LEFT";:INPUT G$
+110 IF G$=W$ THEN PRINT "YES!":S=S+T:SOUND 200,3:T=1:GOTO 130
+120 IF T=1 THEN PRINT "IT WAS ";W$
+130 NEXT T:PRINT "POINTS:";S
+140 INPUT "ANOTHER (Y/N)";A$:IF A$="Y" THEN 30
+150 DATA ORANGE,PLANET,WINTER,GUITAR,CASTLE,BRIDGE,SILVER,DRAGON,ROCKET,GARDEN
+
+= a drawing program for high resolution graphics / paint program with arrow keys and colors / etch a sketch
+10 REM SKETCH: ARROWS DRAW, 1-4 COLOR, P PAINT, C CLEAR, Q QUIT
+20 PMODE 3,1:PCLS 1:SCREEN 1,0:X=128:Y=96:C=4
+30 PSET(X,Y,C)
+40 A$=INKEY$:IF A$="" THEN 40
+50 IF A$=CHR$(8) AND X>1 THEN X=X-2
+60 IF A$=CHR$(9) AND X<254 THEN X=X+2
+70 IF A$=CHR$(94) AND Y>0 THEN Y=Y-1
+80 IF A$=CHR$(10) AND Y<191 THEN Y=Y+1
+90 IF A$>="1" AND A$<="4" THEN C=VAL(A$)
+100 IF A$="P" THEN PAINT(X+2,Y+1),C,C
+110 IF A$="C" THEN PCLS 1
+120 IF A$="Q" THEN END
+130 GOTO 30
+
+= a horse race betting game / race with bets / horses racing across the screen
+10 REM HORSE RACE
+20 X=RND(-TIMER):M=100:DIM H(4)
+30 CLS:PRINT "YOU HAVE $";M:INPUT "HORSE (1-4)";K:INPUT "BET";B
+40 IF K<1 OR K>4 OR B<1 OR B>M THEN 30
+50 CLS:FOR I=1 TO 4:H(I)=1:PRINT@I*64,I;:PRINT@I*64+30,"!";:NEXT I
+60 I=RND(4):PRINT@I*64+2+H(I)," ";
+70 H(I)=H(I)+1:PRINT@I*64+2+H(I),"H";:IF H(I)<27 THEN 60
+80 PRINT@352,"HORSE";I;"WINS!":SOUND 150,4
+90 IF I=K THEN PRINT "YOU WIN $";B*3:M=M+B*3 ELSE PRINT "YOU LOSE.":M=M-B
+100 IF M<1 THEN PRINT "NO MONEY LEFT!":END
+110 INPUT "RACE AGAIN (Y/N)";A$:IF A$="Y" THEN 30
+
+= a multiple choice quiz / trivia game with a b c answers / science trivia
+10 REM TRIVIA
+20 CLEAR 1000:CLS:R=0:N=0
+30 READ Q$:IF Q$="END" THEN 100
+40 READ A$,B$,C$,K$:N=N+1
+50 PRINT:PRINT Q$:PRINT "A ";A$:PRINT "B ";B$:PRINT "C ";C$
+60 INPUT "A, B OR C";G$:IF G$<>"A" AND G$<>"B" AND G$<>"C" THEN 60
+70 IF G$=K$ THEN PRINT "CORRECT!":R=R+1:SOUND 200,2 ELSE PRINT "SORRY, IT WAS ";K$:SOUND 30,3
+80 GOTO 30
+100 PRINT:PRINT "SCORE:";R;"OF";N
+110 DATA "WHICH PLANET IS THE LARGEST?",MARS,JUPITER,VENUS,B
+120 DATA "WHAT GAS DO PLANTS TAKE IN?",OXYGEN,HELIUM,CARBON DIOXIDE,C
+130 DATA "HOW MANY LEGS HAS A SPIDER?",EIGHT,SIX,TEN,A
+140 DATA END
+
+= a kaleidoscope / symmetrical color patterns / mirror pattern in low resolution
+10 X=RND(-TIMER):CLS0
+20 X=RND(32)-1:Y=RND(16)-1:C=RND(9)-1
+30 SET(X,Y,C):SET(63-X,Y,C)
+40 SET(X,31-Y,C):SET(63-X,31-Y,C)
+50 IF INKEY$="" THEN 20
+
+= music with moving colors / light show with sound / random colors and notes
+10 X=RND(-TIMER)
+20 C=RND(8):CLS C
+30 PLAY "T12L8O"+MID$("234",RND(3),1)+MID$("CDEFGAB",RND(7),1)
+40 IF INKEY$="" THEN 20
+50 CLS
+
+= convert roman numerals / number to roman numeral converter
+10 CLEAR 500:DIM V(13),R$(13):FOR I=1 TO 13:READ V(I),R$(I):NEXT I
+20 INPUT "NUMBER 1-3999 (0 ENDS)";N:IF N=0 THEN END
+30 IF N<1 OR N>3999 THEN 20
+40 A$="":FOR I=1 TO 13
+50 IF N>=V(I) THEN A$=A$+R$(I):N=N-V(I):GOTO 50
+60 NEXT I:PRINT "ROMAN: ";A$:GOTO 20
+70 DATA 1000,M,900,CM,500,D,400,CD,100,C,90,XC,50,L,40,XL,10,X,9,IX,5,V,4,IV,1,I
+
+= print a calendar / calendar for any month and year / show what day of the week a date is
+10 REM CALENDAR
+20 CLS:INPUT "MONTH (1-12)";M:INPUT "YEAR";Y
+30 IF M<1 OR M>12 OR Y<1600 THEN 20
+40 A=M:B=Y:IF A<3 THEN A=A+12:B=B-1
+50 D=1+INT(13*(A+1)/5)+B+INT(B/4)-INT(B/100)+INT(B/400):D=D-1
+60 D=D-INT(D/7)*7
+70 N=VAL(MID$("312831303130313130313031",M*2-1,2))
+80 IF M=2 THEN IF (Y/4=INT(Y/4) AND Y/100<>INT(Y/100)) OR Y/400=INT(Y/400) THEN N=29
+90 CLS:PRINT TAB(8);MID$("JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC",M*3-2,3);Y:PRINT
+100 PRINT " SU  MO  TU  WE  TH  FR  SA"
+110 P=D:FOR I=1 TO N
+120 PRINT TAB(P*4);:PRINT USING "###";I;
+130 P=P+1:IF P=7 THEN P=0:PRINT
+140 NEXT I:PRINT
+
+= a missile defense game / catch falling objects with a basket / catch the apples
+10 REM CATCH
+20 CLS:X=RND(-TIMER):P=15:S=0:M=0
+30 A=RND(30):B=1
+40 A$=INKEY$
+50 IF PEEK(343)=247 AND P>0 THEN P=P-1
+60 IF PEEK(344)=247 AND P<28 THEN P=P+1
+70 PRINT@448+P,"";:IF P>0 THEN PRINT@447+P," ";
+80 PRINT@448+P,"( ) ";
+90 PRINT@B*32+A," ";:B=B+1
+100 IF B<14 THEN PRINT@B*32+A,"O";:FOR T=1 TO 15:NEXT T:GOTO 40
+110 IF A>=P AND A<=P+2 THEN S=S+1:SOUND 200,1 ELSE M=M+1:SOUND 20,2
+120 PRINT@0,"CAUGHT";S;"MISSED";M;
+130 IF M<5 THEN 30
+140 PRINT@232,"GAME OVER":END
+
+= print a message in giant letters / big letters banner / large block text
+10 REM BIG LETTERS, MADE FROM THE NUMBERS IN DATA (A-E SHOWN; ADD MORE THE SAME WAY)
+20 DIM F(5,5):FOR I=1 TO 5:FOR J=1 TO 5:READ F(I,J):NEXT J,I
+30 INPUT "WORD USING A TO E";A$
+40 CLS0:FOR K=1 TO LEN(A$):IF K>5 THEN 100
+50 C=ASC(MID$(A$,K,1))-64:IF C<1 OR C>5 THEN 100
+60 FOR J=1 TO 5:V=F(C,J)
+70 FOR B=4 TO 0 STEP -1:IF V>=2^B THEN V=V-2^B:PRINT@(J+4)*32+(K-1)*6+4-B,CHR$(159);
+80 NEXT B,J
+100 NEXT K
+110 IF INKEY$="" THEN 110
+120 DATA 14,17,31,17,17,30,17,30,17,30,15,16,16,16,15,30,17,17,17,30,31,16,30,16,31
+
+= a number guessing game / a guessing game / a guess the number game / a guessing game from 1 to 100 / guess a number / guess a number from 1 to 100 / guess a number up to 100 / pick a number and let me guess it
+10 CLS:X=RND(-TIMER)
+20 A=1:B=100:IF A>B THEN C=A:A=B:B=C
+30 N=A-1+RND(B-A+1):T=0
+40 PRINT "I HAVE A NUMBER FROM";A;"TO";B
+50 INPUT "YOUR GUESS";G:T=T+1
+60 IF G<N THEN PRINT "TOO LOW":GOTO 50
+70 IF G>N THEN PRINT "TOO HIGH":GOTO 50
+80 PRINT "RIGHT! YOU TOOK";T;"TRIES."
+90 SOUND 150,3:SOUND 200,5
+100 INPUT "AGAIN (Y/N)";A$
+110 IF LEFT$(A$,1)="Y" THEN 20
+
+= a game where the computer guesses my number / a mind reading game / a game where the coco guesses up to 100 / guess my number / guess the number i am thinking of / read my mind / guess my number up to 100
+10 CLS:A=1:B=100:T=0
+20 PRINT "THINK OF A NUMBER FROM 1 TO";B
+30 PRINT "ANSWER H, L OR Y:"
+40 PRINT "H=TOO HIGH L=TOO LOW Y=YES"
+50 IF A>B THEN PRINT "YOU CHANGED IT!":END
+60 G=INT((A+B)/2):T=T+1
+70 PRINT "IS IT";G;:INPUT A$
+80 IF A$="H" THEN B=G-1:GOTO 50
+90 IF A$="L" THEN A=G+1:GOTO 50
+100 IF A$<>"Y" THEN 70
+110 PRINT "I GOT IT IN";T;"TRIES!"
+
+= a dice roller / a dice game / a dice program / a dice roller with 2 dice / roll dice / roll the dice / roll 2 dice / roll a die with 6 sides
+10 CLS:X=RND(-TIMER)
+20 T=0
+30 FOR I=1 TO 2
+40 R=RND(6):T=T+R
+50 PRINT "DIE";I;"IS";R
+60 NEXT I
+70 PRINT "TOTAL IS";T
+80 INPUT "ROLL AGAIN (Y/N)";A$
+90 IF LEFT$(A$,1)="Y" THEN 20
+
+= a coin flipper / a coin toss / a heads or tails program / a coin toss with 10 flips / flip a coin / flip a coin 10 times / toss a coin / toss a coin 10 times
+10 CLS:X=RND(-TIMER):H=0
+20 FOR I=1 TO 10
+30 IF RND(2)=1 THEN H=H+1:PRINT "HEADS ";:ELSE PRINT "TAILS ";
+40 NEXT I
+50 PRINT
+60 PRINT "HEADS:";H;" TAILS:";10-H
+
+= an addition quiz / a math quiz / an adding game / a math game / practice adding / teach addition / test my math / test my addition
+10 CLS:X=RND(-TIMER):R=0
+20 FOR I=1 TO 10
+30 A=RND(20):B=RND(20)
+40 PRINT A;"+";B;"=";:INPUT C
+50 IF C=A+B THEN R=R+1:PRINT "RIGHT!" ELSE PRINT "NO, IT IS";A+B
+60 NEXT I
+70 PRINT "YOU GOT";R;"OF 10"
+
+= a subtraction quiz / a subtracting game / a minus quiz / a subtraction quiz with 10 questions / practice subtraction / teach subtraction / test my subtraction / ask me 10 subtraction problems
+10 CLS:X=RND(-TIMER):R=0
+20 FOR I=1 TO 10
+30 A=RND(20):B=RND(20):IF B>A THEN C=A:A=B:B=C
+40 PRINT A;"-";B;"=";:INPUT C
+50 IF C=A-B THEN R=R+1:PRINT "RIGHT!" ELSE PRINT "NO, IT IS";A-B
+60 NEXT I
+70 PRINT "YOU GOT";R;"OF 10"
+
+= a multiplication quiz / a times table quiz / a multiplying game / a multiplication quiz with 10 questions / practice multiplication / quiz me on times tables / test my times tables / teach multiplication
+10 CLS:X=RND(-TIMER):R=0
+20 FOR I=1 TO 10
+30 A=RND(12):B=RND(12)
+40 PRINT A;"X";B;"=";:INPUT C
+50 IF C=A*B THEN R=R+1:PRINT "RIGHT!" ELSE PRINT "NO, IT IS";A*B
+60 NEXT I
+70 PRINT "YOU GOT";R;"OF 10"
+
+= a times table / a multiplication table / the 7 times table / a times table for 7 / print the 7 times table / show the times table for 7 / print a times table / show multiples of 7
+10 CLS
+20 FOR I=1 TO 12
+30 PRINT I;"X 7 =";I*7
+40 IF I/14=INT(I/14) THEN INPUT "PRESS ENTER";A$
+50 NEXT I
+
+= a counting program / a counter / a counter from 1 to 10 / a loop from 1 to 10 / count to 10 / count from 1 to 10 / count / count up to 10
+10 CLS
+20 A=1:B=10:S=1:IF B<A THEN S=-S
+30 FOR I=A TO B STEP S
+40 PRINT I;
+50 NEXT I
+60 PRINT:PRINT "DONE!"
+
+= a countdown / a countdown from 10 / a rocket launch / a launch countdown / count down / count down from 10 / count down from 10 to 0 / count backwards from 10
+10 CLS
+20 FOR I=10 TO 1 STEP -1
+30 PRINT @ 238,I;
+40 SOUND 100,2
+50 FOR D=1 TO 300:NEXT D
+60 NEXT I
+70 CLS 4:PRINT @ 235,"BLAST OFF!";
+80 FOR I=1 TO 100 STEP 5:SOUND I,1:NEXT I
+
+= a hello world program / a hello program / a program that says hello coco / a message program / print a message / print a message 10 times / print hello coco 10 times / say hello coco
+10 CLS
+20 FOR I=1 TO 10
+30 PRINT "HELLO COCO"
+40 NEXT I
+
+= an endless loop / a program that prints hello coco forever / a goto loop / an infinite loop / print hello coco forever / print my name forever / fill the screen with words / fill the screen with my name
+10 PRINT "HELLO COCO ";
+20 GOTO 10
+
+= a greeting program / a program that asks my name / a hello name program / an input example / ask my name / ask for a name and say hello / greet me / greet someone
+10 CLS
+20 INPUT "WHAT IS YOUR NAME";N$
+30 PRINT "HELLO, ";N$;"!"
+40 INPUT "HOW OLD ARE YOU";A
+50 PRINT "IN 10 YEARS YOU WILL BE";A+10
+60 PRINT "YOUR NAME HAS";LEN(N$);"LETTERS."
+70 PRINT "NICE TO MEET YOU."
+
+= a timer / an egg timer / a kitchen timer / a 60 second timer / time 60 seconds / wait 60 seconds / set a timer for 60 seconds / sound an alarm after 60 seconds
+10 CLS:S=60
+20 TIMER=0
+30 PRINT @ 234,"SECONDS:";S;"  ";
+40 IF TIMER<60 THEN 40
+50 S=S-1:IF S>0 THEN 20
+60 PRINT @ 234,"TIME IS UP!    ";
+70 FOR I=1 TO 5:SOUND 200,3:SOUND 150,3:NEXT I
+80 PRINT
+
+= a stopwatch / a stop watch / a lap timer / a stopwatch program / time how long something takes / measure time / act like a stopwatch / time a race
+10 CLS:PRINT "PRESS A KEY TO START"
+20 IF INKEY$="" THEN 20
+30 T=0:TIMER=0:PRINT "PRESS A KEY TO STOP"
+40 IF TIMER>=6 THEN TIMER=TIMER-6:T=T+1:PRINT @ 234,T/10;"  ";
+50 IF INKEY$="" THEN 40
+60 PRINT @ 288,"TIME:";T/10;"SECONDS"
+
+= a clock / a digital clock / a clock program / a time display / show the time / tell the time / show a clock / keep time
+10 CLS:INPUT "HOURS";H:INPUT "MINUTES";M:S=0
+20 CLS:TIMER=0
+30 IF TIMER<60 THEN 30
+40 TIMER=TIMER-60:S=S+1
+50 IF S>59 THEN S=0:M=M+1
+60 IF M>59 THEN M=0:H=H+1
+70 IF H>12 THEN H=1
+80 PRINT @ 234,USING "##:##:##";H;M;S;
+90 GOTO 30
+
+= a fahrenheit to celsius converter / a temperature converter / a temperature program / an f to c converter / convert fahrenheit to celsius / convert temperature / convert f to c / change fahrenheit to celsius
+10 CLS
+20 INPUT "DEGREES F";F
+30 C=INT((F-32)*50/9+.5)/10
+40 PRINT F;"F IS";C;"C"
+50 INPUT "AGAIN (Y/N)";A$
+60 IF LEFT$(A$,1)="Y" THEN 20
+
+= a celsius to fahrenheit converter / a c to f converter / convert celsius to fahrenheit / convert c to f / change celsius to fahrenheit
+10 CLS
+20 INPUT "DEGREES C";C
+30 F=INT((C*9/5+32)*10+.5)/10
+40 PRINT C;"C IS";F;"F"
+50 INPUT "AGAIN (Y/N)";A$
+60 IF LEFT$(A$,1)="Y" THEN 20
+
+= a metric converter / a miles to kilometers converter / an inches to centimeters converter / a unit converter / convert miles to kilometers / convert inches to centimeters / convert pounds to kilograms / convert to metric
+10 CLS:PRINT "1 MILES TO KILOMETERS"
+20 PRINT "2 INCHES TO CENTIMETERS"
+30 PRINT "3 POUNDS TO KILOGRAMS"
+40 INPUT "WHICH (1-3)";K
+50 IF K<1 OR K>3 THEN 40
+60 INPUT "HOW MANY";N
+70 IF K=1 THEN PRINT N*1.60934;"KILOMETERS"
+80 IF K=2 THEN PRINT N*2.54;"CENTIMETERS"
+90 IF K=3 THEN PRINT N*.453592;"KILOGRAMS"
+100 INPUT "AGAIN (Y/N)";A$
+110 IF LEFT$(A$,1)="Y" THEN 10
+
+= an average calculator / a grade averager / an average program / an average of 5 numbers / average numbers / average 5 numbers / find the average / find the average of 5 numbers
+10 CLS:T=0
+20 FOR I=1 TO 5
+30 PRINT "NUMBER";I;:INPUT N
+40 IF I=1 THEN H=N:L=N
+50 IF N>H THEN H=N
+60 IF N<L THEN L=N
+70 T=T+N
+80 NEXT I
+90 PRINT "AVERAGE:";T/5
+100 PRINT "HIGHEST:";H;" LOWEST:";L
+
+= a sum of the numbers from 1 to 100 / a sum program / add the numbers from 1 to 100 / sum the numbers up to 100 / add up all numbers to 100 / find the sum of 1 to 100
+10 CLS:T=0
+20 FOR I=1 TO 100
+30 T=T+I
+40 NEXT I
+50 PRINT "1 TO 100 ADDS UP TO";T
+
+= a prime number program / a list of primes / a prime number finder / a list of prime numbers up to 100 / find prime numbers / find primes up to 100 / list prime numbers / print primes up to 100
+10 CLS
+20 FOR N=2 TO 100
+30 P=1:D=2
+40 IF D*D>N THEN 70
+50 IF N/D=INT(N/D) THEN P=0:GOTO 70
+60 D=D+1:GOTO 40
+70 IF P=1 THEN PRINT N;
+80 NEXT N
+90 PRINT:PRINT "DONE!"
+
+= a fibonacci program / the fibonacci numbers / the first 20 fibonacci numbers / a fibonacci series / print fibonacci numbers / print 20 fibonacci numbers / show the fibonacci series / print the fibonacci sequence
+10 CLS:A=0:B=1
+20 FOR I=1 TO 20
+30 PRINT B;
+40 C=A+B:A=B:B=C
+50 NEXT I
+60 PRINT
+
+= a factorial program / a factorial calculator / a table of factorials / find the factorial of 10 / calculate factorials / compute 10 factorial / print factorials up to 10
+10 CLS:F=1
+20 FOR I=1 TO 10
+30 F=F*I
+40 PRINT I;"!  =";F
+50 IF I/14=INT(I/14) THEN INPUT "PRESS ENTER";A$
+60 NEXT I
+
+= a table of squares / a square root table / a table of squares up to 10 / a squares and roots table / print squares / print squares up to 10 / show square roots / print square roots to 10
+10 CLS:PRINT "NUMBER","SQUARE"
+20 FOR I=1 TO 10
+30 PRINT I,I*I
+40 PRINT "  ROOT:";SQR(I)
+50 IF I/6=INT(I/6) THEN INPUT "PRESS ENTER";A$
+60 NEXT I
+
+= a calculator / a simple calculator / a calculator program / an adding machine / add and subtract numbers / work like a calculator / do math / add two numbers
+10 CLS:PRINT "CALCULATOR"
+20 INPUT "FIRST NUMBER";A
+30 INPUT "+ - * OR /";S$
+40 INPUT "SECOND NUMBER";B
+50 IF S$="+" THEN PRINT "=";A+B
+60 IF S$="-" THEN PRINT "=";A-B
+70 IF S$="*" THEN PRINT "=";A*B
+80 IF S$="/" THEN IF B=0 THEN PRINT "CAN NOT DIVIDE BY 0" ELSE PRINT "=";A/B
+90 INPUT "AGAIN (Y/N)";A$
+100 IF LEFT$(A$,1)="Y" THEN 20
+
+= a tip calculator / a restaurant tip program / a 15 percent tip calculator / figure a tip / calculate a tip / figure a 15 percent tip / split a bill
+10 CLS
+20 INPUT "BILL AMOUNT";B
+30 INPUT "HOW MANY PEOPLE";P:IF P<1 THEN 30
+40 T=B*15/100
+50 PRINT USING "TIP AT 15%:   $$####.##";T
+60 PRINT USING "TOTAL:       $$####.##";B+T
+70 PRINT USING "EACH PAYS:   $$####.##";(B+T)/P
+
+= a loan calculator / a mortgage calculator / a car payment calculator / a loan payment program / figure loan payments / calculate a loan / figure a car payment / calculate a mortgage
+10 CLS
+20 INPUT "AMOUNT BORROWED";A
+30 INPUT "INTEREST PERCENT A YEAR";R
+40 INPUT "HOW MANY MONTHS";N
+50 R=R/1200
+60 IF R=0 THEN P=A/N ELSE P=A*R/(1-(1+R)^(-N))
+70 PRINT USING "EACH MONTH: $$######.##";P
+80 PRINT USING "IN ALL:     $$######.##";P*N
+
+= a savings calculator / an interest calculator / a compound interest program / a savings plan for 10 years / figure compound interest / show how my savings grow / calculate interest / calculate interest for 10 years
+10 CLS
+20 INPUT "START WITH";A
+30 INPUT "INTEREST PERCENT A YEAR";R
+40 FOR I=1 TO 10
+50 A=A*(1+R/100)
+60 PRINT USING "YEAR ###  $$######.##";I;A
+70 IF I/14=INT(I/14) THEN INPUT "PRESS ENTER";A$
+80 NEXT I
+
+= a sort program / a number sorter / a bubble sort / a sort of 5 numbers / sort numbers / sort 5 numbers / put numbers in order / put 5 numbers in order
+10 CLS:N=5:DIM A(N)
+20 FOR I=1 TO N:PRINT "NUMBER";I;:INPUT A(I):NEXT I
+30 F=0
+40 FOR I=1 TO N-1
+50 IF A(I)>A(I+1) THEN T=A(I):A(I)=A(I+1):A(I+1)=T:F=1
+60 NEXT I
+70 IF F=1 THEN 30
+80 PRINT "IN ORDER:"
+90 FOR I=1 TO N:PRINT A(I);:NEXT I
+100 PRINT
+
+= a name sorter / an alphabetizer / a sorted list of names / a list of 5 names in order / sort names / sort 5 names / alphabetize names / alphabetize words
+10 CLEAR 3000:CLS:N=5:DIM A$(N)
+20 FOR I=1 TO N:PRINT "NAME";I;:INPUT A$(I):NEXT I
+30 F=0
+40 FOR I=1 TO N-1
+50 IF A$(I)>A$(I+1) THEN T$=A$(I):A$(I)=A$(I+1):A$(I+1)=T$:F=1
+60 NEXT I
+70 IF F=1 THEN 30
+80 PRINT "IN ORDER:"
+90 FOR I=1 TO N:PRINT A$(I):NEXT I
+
+= a random number generator / a random number program / a list of 10 random numbers / a random number generator up to 100 / print random numbers / pick random numbers / print 10 random numbers / print 10 random numbers up to 100
+10 CLS:X=RND(-TIMER)
+20 FOR I=1 TO 10
+30 PRINT RND(100);
+40 NEXT I
+50 PRINT
+
+= a lottery picker / a lotto program / a lottery number generator / a lotto picker with 6 numbers up to 49 / pick lottery numbers / pick 6 lottery numbers / pick lotto numbers / pick 6 lottery numbers from 1 to 49
+10 CLS:X=RND(-TIMER):DIM U(49)
+20 PRINT "YOUR LUCKY NUMBERS:"
+30 FOR I=1 TO 6
+40 N=RND(49):IF U(N)=1 THEN 40
+50 U(N)=1:PRINT N;
+60 NEXT I
+70 PRINT
+
+= a password generator / a password maker / a random password / a 8 letter password / make a password / make passwords / make a password with 8 letters / invent a password
+10 CLS:X=RND(-TIMER)
+20 C$="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+30 FOR I=1 TO 8
+40 PRINT MID$(C$,RND(LEN(C$)),1);
+50 NEXT I
+60 PRINT
+
+= a circle / a red circle / a big red circle / a circle with radius 60 / draw a circle / draw a red circle / draw a circle with a radius of 60 / draw a red circle of size 60
+10 C=4:B=1:IF C=1 THEN B=3
+20 IF C>4 THEN B=5:IF C=5 THEN B=7
+30 PMODE 3,1:COLOR C,B:PCLS:SCREEN 1,-(C>4)
+40 CIRCLE (128,96),60,C
+50 PAINT (128,96),C,C
+60 IF INKEY$="" THEN 60
+
+= a square / a box / a blue square / a blue box / draw a square / draw a box / draw a blue square / draw a blue box
+10 C=3:B=1:IF C=1 THEN B=3
+20 IF C>4 THEN B=5:IF C=5 THEN B=7
+30 PMODE 3,1:COLOR C,B:PCLS:SCREEN 1,-(C>4)
+40 S=80/2
+50 LINE (128-S,96-S)-(128+S,96+S),PSET,BF
+60 IF INKEY$="" THEN 60
+
+= a triangle / a red triangle / a pyramid / a red pyramid / draw a triangle / draw a red triangle / draw a pyramid / draw a red pyramid
+10 C=4:B=1:IF C=1 THEN B=3
+20 IF C>4 THEN B=5:IF C=5 THEN B=7
+30 PMODE 3,1:COLOR C,B:PCLS:SCREEN 1,-(C>4)
+40 LINE (128,30)-(48,160),PSET
+50 LINE -(208,160),PSET
+60 LINE -(128,30),PSET
+70 PAINT (128,100),C,C
+80 IF INKEY$="" THEN 80
+
+= a star / a yellow star / a five pointed star / a star picture / draw a star / draw a yellow star / draw a star shape / draw a big yellow star
+10 C=2:B=1:IF C=1 THEN B=3
+20 IF C>4 THEN B=5:IF C=5 THEN B=7
+30 PMODE 3,1:COLOR C,B:PCLS:SCREEN 1,-(C>4)
+40 FOR I=0 TO 5
+50 A=I*4*3.14159/5
+60 X=128+80*SIN(A):Y=96-80*COS(A)
+70 IF I>0 THEN LINE (P,Q)-(X,Y),PSET
+80 P=X:Q=Y
+90 NEXT I
+100 IF INKEY$="" THEN 100
+
+= random lines / a line drawing / a line art program / 50 random lines / draw lines / draw random lines / draw 50 lines / draw 50 random lines
+10 X=RND(-TIMER):PMODE 3,1:PCLS:SCREEN 1,0
+20 FOR I=1 TO 50
+30 COLOR RND(3)+1,1
+40 LINE (RND(256)-1,RND(192)-1)-(RND(256)-1,RND(192)-1),PSET
+50 NEXT I
+60 IF INKEY$="" THEN 60
+
+= rings / circles inside circles / a target / a bullseye / draw rings / draw 8 rings / draw circles / draw 8 circles
+10 PMODE 3,1:PCLS:SCREEN 1,0
+20 FOR I=1 TO 8
+30 CIRCLE (128,96),I*90/8,I-INT(I/3)*3+2
+40 NEXT I
+50 IF INKEY$="" THEN 50
+
+= a sine wave / a wave / a graph of a sine wave / a sine graph / draw a sine wave / draw a wave / plot a sine wave / graph sine
+10 PMODE 4,1:PCLS:SCREEN 1,1
+20 LINE (0,96)-(255,96),PSET
+30 FOR X=0 TO 255
+40 Y=96-80*SIN(X*2*6.28318/256)
+50 PSET (X,Y,5)
+60 NEXT X
+70 IF INKEY$="" THEN 70
+
+= a spiral / a spiral with 5 turns / a spiral pattern / a swirl / draw a spiral / draw a spiral with 5 turns / draw a swirl / make a spiral
+10 PMODE 4,1:PCLS:SCREEN 1,1
+20 P=128:Q=96
+30 FOR A=0 TO 5*6.28 STEP .2
+40 R=90*A/(5*6.28)
+50 X=128+R*COS(A):Y=96+R*SIN(A)
+60 LINE (P,Q)-(X,Y),PSET
+70 P=X:Q=Y
+80 NEXT A
+90 IF INKEY$="" THEN 90
+
+= a house / a picture of a house / a home picture / a house with a door / draw a house / draw a picture of a house / draw my house / draw a home
+10 PMODE 3,1:PCLS 3:SCREEN 1,0
+20 COLOR 1:LINE (0,150)-(255,191),PSET,BF
+30 COLOR 2:LINE (70,80)-(186,160),PSET,BF
+40 COLOR 4:LINE (60,80)-(128,30),PSET
+50 LINE -(196,80),PSET:LINE -(60,80),PSET
+60 PAINT (128,60),4,4
+70 LINE (116,120)-(140,160),PSET,BF
+80 COLOR 3:LINE (82,96)-(104,116),PSET,BF
+90 LINE (152,96)-(174,116),PSET,BF
+100 CIRCLE (220,35),18,2:PAINT (220,35),2,2
+110 IF INKEY$="" THEN 110
+
+= a smiley face / a happy face / a face / a smiling face / draw a face / draw a smiley face / draw a happy face / draw a smile
+10 PMODE 3,1:PCLS 3:SCREEN 1,0
+20 CIRCLE (128,96),80,2:PAINT (128,96),2,2
+30 CIRCLE (100,70),10,3:PAINT (100,70),3,3
+40 CIRCLE (156,70),10,3:PAINT (156,70),3,3
+50 CIRCLE (128,100),45,4,1,0,.5
+60 CIRCLE (128,101),45,4,1,0,.5
+70 CIRCLE (128,102),45,4,1,0,.5
+80 IF INKEY$="" THEN 80
+
+= a blue screen / a screen color program / a program to make the screen blue / make the screen blue / turn the screen blue / clear the screen to blue / set the screen color
+10 CLS 3
+20 IF INKEY$="" THEN 20
+30 CLS
+
+= a color show / color bars / a color test / a rainbow / show all the colors / show color bars / show colors / flash colors
+10 FOR C=0 TO 8
+20 CLS C
+30 PRINT @ 9," COLOR";C;
+40 SOUND C*20+20,5
+50 NEXT C
+60 FOR C=1 TO 8:FOR Y=0 TO 31:FOR X=C*7-3 TO C*7+3
+70 SET (X,Y,C):NEXT X,Y,C
+80 IF INKEY$="" THEN 80
+
+= random color blocks / random dots / colored dots / a confetti program / draw random dots / draw 500 dots / draw 500 random blocks / fill the screen with colors
+10 CLS 0:X=RND(-TIMER)
+20 FOR I=1 TO 500
+30 SET (RND(64)-1,RND(32)-1,RND(8))
+40 NEXT I
+50 IF INKEY$="" THEN 50
+
+= a bouncing ball / a ball that bounces / a bouncing red ball / a bouncing dot / bounce a ball / bounce a red ball / animate a ball / move a ball around the screen
+10 CLS 0:X=10:Y=5:A=1:B=1
+20 SET (X,Y,4)
+30 FOR D=1 TO 20:NEXT D
+40 RESET (X,Y)
+50 X=X+A:Y=Y+B
+60 IF X<1 OR X>62 THEN A=-A:SOUND 150,1
+70 IF Y<1 OR Y>30 THEN B=-B:SOUND 100,1
+80 IF INKEY$="" THEN 20
+90 CLS
+
+= a drawing program / a sketch program / a paint program / an etch a sketch / draw with the arrow keys / let me draw / let me draw pictures / doodle
+10 CLS 0:X=32:Y=16
+20 PRINT @ 0,"ARROWS DRAW, Q QUITS";
+30 SET (X,Y,2)
+40 K$=INKEY$:IF K$="" THEN 40
+50 K=ASC(K$)
+60 IF K=94 AND Y>2 THEN Y=Y-1
+70 IF K=10 AND Y<31 THEN Y=Y+1
+80 IF K=8 AND X>0 THEN X=X-1
+90 IF K=9 AND X<63 THEN X=X+1
+100 IF K$<>"Q" THEN 30
+110 CLS
+
+= a joystick drawing program / a joystick program / a joystick demo / a joystick paint program / draw with the joystick / draw with a joystick / read the joystick / test my joystick
+10 CLS 0
+20 PRINT @ 0,"JOYSTICK DRAWS, A KEY QUITS";
+30 X=JOYSTK(0):Y=INT(JOYSTK(1)/2)
+40 IF Y<2 THEN Y=2
+50 SET (X,Y,3)
+60 IF INKEY$="" THEN 30
+70 CLS
+
+= a beep / a beeper / 3 beeps / a sound program / beep / beep 3 times / make a sound / make a beep
+10 FOR I=1 TO 3
+20 SOUND 180,4
+30 FOR D=1 TO 200:NEXT D
+40 NEXT I
+
+= a musical scale / a scale / a music scale / a do re mi program / play a scale / play a musical scale / play the notes / play do re mi
+10 CLS:PRINT "THE C MAJOR SCALE"
+20 PLAY "T4;O2;L4;C;D;E;F;G;A;B;O3;C"
+30 PLAY "O3;C;O2;B;A;G;F;E;D;C"
+
+= a siren / a police siren / an ambulance sound / a fire engine sound / make a siren / sound like a siren / make a siren sound 5 times / make a laser sound
+10 FOR I=1 TO 5
+20 FOR S=100 TO 200 STEP 10:SOUND S,1:NEXT S
+30 FOR S=200 TO 100 STEP -10:SOUND S,1:NEXT S
+40 NEXT I
+
+= a song / a tune / some music / twinkle twinkle little star / play a song / play a tune / play music / play twinkle twinkle little star
+10 CLS:PRINT "TWINKLE TWINKLE LITTLE STAR"
+20 A$="C;C;G;G;A;A;L2;G;L4;F;F;E;E;D;D;L2;C;L4;"
+30 B$="G;G;F;F;E;E;L2;D;L4;"
+40 PLAY "T4;O2;L4;"+A$
+50 PLAY B$+B$
+60 PLAY A$
+
+= a happy birthday program / a birthday card / a birthday song / happy birthday / play happy birthday / say happy birthday / sing happy birthday / say happy birthday to hello coco
+10 CLS 7
+20 PRINT @ 200," HAPPY BIRTHDAY ";
+30 PRINT @ 264," HELLO COCO ";
+40 PLAY "T3;O2;L8;C;C;L4;D;C;F;L2;E"
+50 PLAY "L8;C;C;L4;D;C;G;L2;F"
+60 PLAY "L8;C;C;O3;L4;C;O2;A;F;E;D"
+70 PLAY "L8;B-;B-;L4;A;F;G;L2;F"
+80 IF INKEY$="" THEN 80
+90 CLS
+
+= a piano / a keyboard piano / an organ / a music keyboard / play the piano / turn the keyboard into a piano / let me play notes / let me play music with the keys
+10 CLS:PRINT "PLAY WITH KEYS A TO G"
+20 PRINT "1 TO 5 PICKS THE OCTAVE"
+30 PRINT "Q QUITS"
+40 PLAY "T8;L4;O2"
+50 K$=INKEY$:IF K$="" THEN 50
+60 IF K$>="A" AND K$<="G" THEN PLAY K$
+70 IF K$>="1" AND K$<="5" THEN PLAY "O"+K$
+80 IF K$<>"Q" THEN 50
+
+= random music / computer music / a random music maker / 50 random notes / play random notes / play 50 random notes / make up music / compose music
+10 CLS:PRINT "COCO COMPOSER":X=RND(-TIMER)
+20 N$="CDEGA"
+30 PLAY "T8"
+40 FOR I=1 TO 50
+50 PLAY "O"+CHR$(49+RND(3))+";"+MID$(N$,RND(5),1)
+60 NEXT I
+
+= a rock paper scissors game / rock paper scissors / a rock paper scissors program / play rock paper scissors / play rock paper scissors with me
+10 CLS:X=RND(-TIMER):W=0:L=0
+20 A$(1)="ROCK":A$(2)="PAPER":A$(3)="SCISSORS"
+30 INPUT "1=ROCK 2=PAPER 3=SCISSORS 0=END";P
+40 IF P=0 THEN 110
+50 IF P<1 OR P>3 THEN 30
+60 C=RND(3):PRINT "I PICK ";A$(C)
+70 D=P-C:IF D<0 THEN D=D+3
+80 IF D=0 THEN PRINT "A TIE!"
+90 IF D=1 THEN PRINT "YOU WIN!":W=W+1 ELSE IF D=2 THEN PRINT "I WIN!":L=L+1
+100 GOTO 30
+110 PRINT "YOU";W;" ME";L
+
+= a hangman game / hangman / a word guessing game / a word game / play hangman / guess a word / guess the letters of a word / let someone guess a secret word
+10 CLS:W$="HAH":M=8
+20 G$=STRING$(LEN(W$),"-")
+30 PRINT G$;"  MISSES LEFT:";M
+40 INPUT "LETTER";L$:L$=LEFT$(L$,1):F=0
+50 IF L$="" THEN 40
+60 FOR I=1 TO LEN(W$)
+70 IF MID$(W$,I,1)=L$ THEN F=1:G$=LEFT$(G$,I-1)+L$+MID$(G$,I+1)
+80 NEXT I
+90 IF G$=W$ THEN PRINT W$:PRINT "YOU GOT IT!":END
+100 IF F=0 THEN M=M-1:SOUND 20,5
+110 IF M>0 THEN 30
+120 PRINT "IT WAS ";W$
+
+= a tic tac toe game / tic tac toe / a game for two players / a noughts and crosses game / play tic tac toe / play a game with a friend / play noughts and crosses
+10 DIM B$(9):FOR I=1 TO 9:B$(I)=CHR$(48+I):NEXT I
+20 P$="X":T=0
+30 CLS:FOR I=1 TO 9 STEP 3
+40 PRINT "   ";B$(I);" ! ";B$(I+1);" ! ";B$(I+2)
+50 IF I<7 THEN PRINT "  ---+---+---"
+60 NEXT I
+70 IF W=1 THEN PRINT O$;" WINS!":END
+80 IF T=9 THEN PRINT "A TIE!":END
+90 PRINT P$;" TO MOVE";:INPUT M
+100 IF M<1 OR M>9 THEN 90
+110 IF B$(M)="X" OR B$(M)="O" THEN 90
+120 B$(M)=P$:T=T+1:O$=P$
+130 RESTORE:FOR I=1 TO 8:READ A,B,C
+140 IF B$(A)=P$ AND B$(B)=P$ AND B$(C)=P$ THEN W=1
+150 NEXT I
+160 IF P$="X" THEN P$="O" ELSE P$="X"
+170 GOTO 30
+180 DATA 1,2,3,4,5,6,7,8,9,1,4,7,2,5,8,3,6,9,1,5,9,3,5,7
+
+= a reaction game / a reaction timer / a reflex test / a reflex game / test my reflexes / test my reaction time / test how fast i am / measure my reaction time
+10 CLS:X=RND(-TIMER)
+20 PRINT "PRESS A KEY WHEN IT TURNS RED"
+30 FOR D=1 TO 1000+RND(3000):NEXT D
+40 IF INKEY$<>"" THEN PRINT "TOO SOON!":GOTO 80
+50 CLS 4:TIMER=0
+60 IF INKEY$="" THEN 60
+70 T=TIMER:CLS:PRINT "YOU TOOK";INT(T*100/60)/100;"SECONDS"
+80 INPUT "AGAIN (Y/N)";A$
+90 IF LEFT$(A$,1)="Y" THEN 10
+
+= a slot machine / a slot machine game / a casino game / a gambling game / play slots / play a slot machine / gamble with 100 coins / spin the reels
+10 CLS:X=RND(-TIMER):M=100
+20 DIM S$(5):FOR I=1 TO 5:READ S$(I):NEXT I
+30 PRINT "YOU HAVE";M;"COINS"
+40 INPUT "BET (0 ENDS)";B
+50 IF B<1 THEN END
+60 IF B>M THEN PRINT "TOO MUCH!":GOTO 40
+70 A=RND(5):C=RND(5):D=RND(5):M=M-B
+80 PRINT S$(A);" ";S$(C);" ";S$(D)
+90 IF A=C AND C=D THEN PRINT "JACKPOT!":M=M+B*10:SOUND 200,8:GOTO 110
+100 IF A=C OR C=D OR A=D THEN PRINT "A PAIR!":M=M+B*2
+110 IF M>0 THEN 30
+120 PRINT "YOU ARE BROKE!"
+130 DATA CHERRY,BELL,LEMON,STAR,SEVEN
+
+= an action game / a dodge game / a driving game / a space game / dodge rocks / play an arcade game / dodge things with the arrow keys / drive a car
+10 CLS:X=RND(-TIMER):X=16:T=0
+20 PRINT "LEFT AND RIGHT ARROWS MOVE V."
+30 PRINT "DODGE THE STARS! PRESS A KEY."
+40 IF INKEY$="" THEN 40
+50 CLS
+60 K$=INKEY$
+70 IF K$=CHR$(8) AND X>1 THEN X=X-2
+80 IF K$=CHR$(9) AND X<29 THEN X=X+2
+90 PRINT @ 479+RND(31),"*"
+100 T=T+1:P=1024+32*4+X
+110 IF PEEK(P)=106 THEN 140
+120 POKE P,86
+130 GOTO 60
+140 SOUND 10,10
+150 PRINT "CRASH! YOU LASTED";T
+
+= a memory game / a simon game / a remember the numbers game / a memory test / test my memory / play a memory game / play simon / remember numbers
+10 CLEAR 500:CLS:X=RND(-TIMER):S$="":L=0
+20 S$=S$+CHR$(48+RND(9)):L=L+1
+30 CLS:PRINT @ 224,"REMEMBER: ";S$
+40 FOR D=1 TO 600+L*200:NEXT D
+50 CLS:INPUT "WHAT WAS IT";A$
+60 IF A$=S$ THEN PRINT "RIGHT!":SOUND 180,3:GOTO 20
+70 SOUND 10,8:PRINT "NO, IT WAS ";S$
+80 PRINT "YOU REMEMBERED";L-1
+
+= an adventure game / a text adventure / a cave adventure / a treasure hunt / play an adventure / explore a cave / find treasure / hunt for treasure
+10 CLS:X=RND(-TIMER):R=1:K=0
+20 DIM R$(4):FOR I=1 TO 4:READ R$(I):NEXT I
+30 PRINT:PRINT "YOU ARE IN ";R$(R)
+40 IF R=3 AND K=0 THEN PRINT "YOU TAKE A KEY.":K=1
+50 IF R=4 AND K=1 THEN PRINT "THE KEY FITS! YOU FIND GOLD!":END
+60 IF R=4 THEN PRINT "A CHEST. IT IS LOCKED."
+70 INPUT "GO N, S, E OR W";D$:D$=LEFT$(D$,1):N=0
+80 IF D$="N" AND R<3 THEN N=R+2
+90 IF D$="S" AND R>2 THEN N=R-2
+100 IF D$="E" AND (R=1 OR R=3) THEN N=R+1
+110 IF D$="W" AND (R=2 OR R=4) THEN N=R-1
+120 IF N=0 THEN PRINT "YOU CAN NOT GO THAT WAY." ELSE R=N
+130 GOTO 30
+140 DATA A FOREST,A DARK CAVE,AN OLD TOWER,A SMALL ROOM
+
+= a fortune teller / a magic 8 ball / a fortune telling program / a yes or no answerer / tell my fortune / tell fortunes / answer yes or no / predict the future
+10 CLS:X=RND(-TIMER)
+20 DIM F$(6):FOR I=1 TO 6:READ F$(I):NEXT I
+30 PRINT "ASK A YES OR NO QUESTION."
+40 LINE INPUT "? ";Q$
+50 IF Q$="" THEN END
+60 PRINT F$(RND(6)):PRINT
+70 GOTO 30
+80 DATA YES!,NO.,MAYBE.,ASK AGAIN LATER.
+90 DATA IT IS CERTAIN.,I DOUBT IT.
+
+= a text reverser / a backwards writer / a palindrome checker / a palindrome program / reverse text / reverse a word / print words backwards / spell a word backwards
+10 CLEAR 1000:CLS
+20 LINE INPUT "TYPE SOMETHING: ";A$
+30 B$=""
+40 FOR I=LEN(A$) TO 1 STEP -1
+50 B$=B$+MID$(A$,I,1)
+60 NEXT I
+70 PRINT "BACKWARDS: ";B$
+80 IF A$=B$ THEN PRINT "A PALINDROME!"
+
+= a letter counter / a vowel counter / a word counter / a character counter / count letters / count vowels / count words / count the vowels in a sentence
+10 CLEAR 1000:CLS
+20 LINE INPUT "TYPE A SENTENCE: ";A$
+30 L=0:V=0:W=0:P$=" "
+40 FOR I=1 TO LEN(A$)
+50 C$=MID$(A$,I,1)
+60 IF C$>="A" AND C$<="Z" THEN L=L+1
+70 IF INSTR("AEIOU",C$)>0 THEN V=V+1
+80 IF C$<>" " AND P$=" " THEN W=W+1
+90 P$=C$:NEXT I
+100 PRINT "LETTERS:";L
+110 PRINT "VOWELS:";V
+120 PRINT "WORDS:";W
+
+= a secret code program / a secret code / a code maker / a cipher / write in secret code / make a secret code / encode a message / encrypt text
+10 CLEAR 1000:CLS
+20 INPUT "1=ENCODE 2=DECODE";K
+30 S=3:IF K=2 THEN S=26-S
+40 LINE INPUT "MESSAGE: ";A$
+50 FOR I=1 TO LEN(A$)
+60 C=ASC(MID$(A$,I,1))
+70 IF C>64 AND C<91 THEN C=C+S:IF C>90 THEN C=C-26
+80 PRINT CHR$(C);
+90 NEXT I
+100 PRINT
+
+= a morse code program / a morse code sender / morse code / a telegraph / send morse code / play morse code / turn text into morse code / beep in morse code
+10 CLEAR 1000:CLS:DIM M$(26)
+20 FOR I=1 TO 26:READ M$(I):NEXT I
+30 LINE INPUT "MESSAGE: ";A$
+40 FOR I=1 TO LEN(A$)
+50 C=ASC(MID$(A$,I,1))-64
+60 IF C<1 OR C>26 THEN FOR D=1 TO 400:NEXT D:GOTO 110
+70 PRINT CHR$(C+64);" ";M$(C)
+80 FOR J=1 TO LEN(M$(C))
+90 IF MID$(M$(C),J,1)="." THEN SOUND 200,1 ELSE SOUND 200,3
+100 NEXT J:FOR D=1 TO 200:NEXT D
+110 NEXT I
+120 DATA .-,-...,-.-.,-..,.,..-.,--.,....,..,.---,-.-,.-..,--
+130 DATA -.,---,.--.,--.-,.-.,...,-,..-,...-,.--,-..-,-.--,--..
+
+= a scrolling banner / a scrolling message / a banner / a marquee / scroll a message / scroll hello coco / scroll text across the screen / move words across the screen
+10 CLEAR 1000:CLS 0
+20 A$="HELLO COCO"+STRING$(32," ")
+30 PRINT @ 224,LEFT$(A$,31);
+40 A$=MID$(A$,2)+LEFT$(A$,1)
+50 FOR D=1 TO 50:NEXT D
+60 IF INKEY$="" THEN 30
+70 CLS
+
+= a hex converter / a binary converter / a decimal to hex converter / a decimal to binary converter / convert decimal to hex / convert numbers to binary / convert decimal to binary / convert to hex
+10 CLS
+20 INPUT "NUMBER (0 TO 65535)";N
+30 IF N<0 OR N>65535 THEN 20
+40 PRINT "HEX: ";HEX$(N)
+50 B$="":M=INT(N)
+60 B$=CHR$(48+M-INT(M/2)*2)+B$:M=INT(M/2)
+70 IF M>0 THEN 60
+80 PRINT "BINARY: ";B$
+90 INPUT "AGAIN (Y/N)";A$
+100 IF LEFT$(A$,1)="Y" THEN 20
+
+= a character table / an ascii table / an ascii chart / a list of character codes / show the character set / print all the characters / show ascii codes / print the alphabet
+10 CLS
+20 FOR I=33 TO 90
+30 PRINT I;CHR$(I);" ";
+40 NEXT I
+50 PRINT
+
+= a checkbook program / a budget program / a bank balance program / a money tracker / balance my checkbook / keep track of money / track my spending / add up my bills
+10 CLS:INPUT "STARTING BALANCE";B
+20 PRINT "+ MONEY IN, - MONEY OUT, 0 ENDS"
+30 INPUT "AMOUNT";A
+40 IF A=0 THEN 70
+50 B=B+A:PRINT USING "BALANCE $$#####.##-";B
+60 GOTO 30
+70 PRINT USING "FINAL BALANCE $$#####.##-";B
+
+= a note program / a disk file example / a notepad / a diary / save notes to disk / keep notes / save a list on disk / keep phone numbers
+10 CLEAR 1000:CLS
+20 INPUT "1=WRITE 2=READ 3=END";K
+30 ON K GOTO 50,100,150
+40 GOTO 20
+50 PRINT "THIS REPLACES THE OLD NOTES."
+60 OPEN "O",#1,"NOTES/DAT"
+70 LINE INPUT "NOTE (ENTER ENDS): ";A$
+80 IF A$<>"" THEN PRINT #1,A$:GOTO 70
+90 CLOSE #1:GOTO 20
+100 OPEN "I",#1,"NOTES/DAT"
+110 IF EOF(1) THEN 140
+120 LINE INPUT #1,A$:PRINT A$
+130 GOTO 110
+140 CLOSE #1:GOTO 20
+150 END
+
+= a bar graph / a bar chart / a graph of 5 numbers / a chart / draw a bar graph / draw a chart / graph 5 numbers / graph my numbers
+10 CLS:N=5:DIM V(N):H=1
+20 FOR I=1 TO N:PRINT "VALUE";I;:INPUT V(I)
+30 IF V(I)>H THEN H=V(I)
+40 NEXT I
+50 CLS
+60 FOR I=1 TO N
+70 L=INT(V(I)/H*22+.5):IF L<0 THEN L=0
+80 PRINT V(I);TAB(8);STRING$(L,143+16*(I-INT(I/7)*7+1))
+90 NEXT I
+
+= an area calculator / a geometry program / a circle area calculator / a volume calculator / find the area of a circle / find the area of a rectangle / calculate area / calculate volume
+10 CLS:PRINT "1 RECTANGLE  2 CIRCLE  3 BOX"
+20 INPUT "WHICH (1-3)";K
+30 IF K=1 THEN INPUT "LENGTH, WIDTH";A,B:PRINT "AREA:";A*B
+40 IF K=2 THEN INPUT "RADIUS";R:PRINT "AREA:";3.14159*R*R:PRINT "AROUND:";6.28318*R
+50 IF K=3 THEN INPUT "LENGTH, WIDTH, HEIGHT";A,B,C:PRINT "VOLUME:";A*B*C
+60 INPUT "AGAIN (Y/N)";A$
+70 IF LEFT$(A$,1)="Y" THEN 10

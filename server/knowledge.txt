@@ -1,0 +1,327 @@
+# knowledge.txt -- what the model may look up: one card per subject, written from the Extended Color BASIC and
+# Disk BASIC manuals.   = TITLE | words that call for it
+# Indented numbered lines are sample programs; test/test_knowledge.py runs every one of them on the CoCo's ROMs.
+= VARIABLES AND NAMES | variable name dim array number string let score total
+Only the first two characters of a name count: SCORE and SCALE are the same variable. A name may not contain a BASIC word: SCORE has OR, TOTAL has TO, NOTE has NOT, POINT, SEND has END, LIFE has IF, FORCE has FOR. Use one or two letter names: SC, TL, X, Y, A$, N$. Strings end in $. Arrays above 10 need DIM once: DIM A(20),N$(5). Subscripts start at 0.
+    10 DIM A(20),N$(5)
+    20 FOR I=1 TO 20:A(I)=RND(100):NEXT I
+    30 N$(1)="ANN":PRINT N$(1);A(1)
+= STRING SPACE | clear string space os error long strings names list
+Only 200 bytes are kept for strings. Programs that build or keep many strings must begin with CLEAR n, or they stop with ?OS ERROR. CLEAR erases variables, so it comes first. A string holds up to 255 characters.
+    10 CLEAR 1000
+    20 DIM N$(10)
+    30 FOR I=1 TO 10:N$(I)=STRING$(20,64+I):NEXT I
+    40 PRINT N$(10)
+= PRINTING ON THE TEXT SCREEN | print screen position text center title message cls tab
+The text screen is 32 columns by 16 rows. PRINT@P,"TEXT" prints at position P=row*32+column, 0 to 511 (row 0-15, column 0-31). To center on row R: PRINT@R*32+(32-LEN(A$))/2,A$. End with ; to stay on the line; printing at 511 scrolls. CLS clears; CLS n clears to color n (0 black, 1 green, 2 yellow, 3 blue, 4 red, 5 buff, 6 cyan, 7 magenta, 8 orange). Print zones are 16 wide with a comma. TAB(n) moves to a column.
+    10 CLS:A$="HELLO COCO"
+    20 PRINT@7*32+(32-LEN(A$))/2,A$;
+    30 PRINT@480,"BOTTOM LINE";
+= PRINT USING | print using money decimal format dollars columns
+PRINT USING "format";value formats numbers. # is a digit, . the point, , commas, $$ a floating dollar sign, ** fills with stars, % % a string field, ! the first letter.
+    10 A=1234.5
+    20 PRINT USING "$$#,###.##";A
+    30 PRINT USING "##.#";3.14159
+    40 PRINT USING "%        %##";"APPLES";5
+= INPUT | input ask question type enter name answer keyboard line
+INPUT "PROMPT";A prints the prompt and a question mark. INPUT N$ reads text; INPUT A,B reads two values. LINE INPUT "PROMPT";A$ takes a whole line with commas. Check answers and ask again when they are out of range.
+    10 INPUT "YOUR NAME";N$
+    20 INPUT "A NUMBER 1-10";A
+    30 IF A<1 OR A>10 THEN PRINT "1 TO 10 PLEASE":GOTO 20
+    40 PRINT "HI ";N$;", YOU CHOSE";A
+= INKEY$ AND ARROW KEYS | inkey key press arrow move control game wait joystick keyboard player
+A$=INKEY$ reads a key without waiting; it is "" when none was pressed. Arrow keys: up CHR$(94), down CHR$(10), left CHR$(8), right CHR$(9). ENTER is CHR$(13), space CHR$(32). Wait for any key: IF INKEY$="" THEN same line.
+    10 CLS:X=16:Y=8
+    20 PRINT@Y*32+X,"*";
+    30 A$=INKEY$:IF A$="" THEN 30
+    40 PRINT@Y*32+X," ";
+    50 IF A$=CHR$(8) AND X>0 THEN X=X-1
+    60 IF A$=CHR$(9) AND X<31 THEN X=X+1
+    70 IF A$=CHR$(94) AND Y>0 THEN Y=Y-1
+    80 IF A$=CHR$(10) AND Y<14 THEN Y=Y+1
+    90 GOTO 20
+= HOLDING A KEY DOWN | hold key repeat peek smooth movement action game fast
+INKEY$ gives a key only once however long it is held. For action games read the keyboard table so a held key repeats: PEEK(341) up, PEEK(342) down, PEEK(343) left, PEEK(344) right, PEEK(345) space; the value is 247 while that key is down. INKEY$ or a poll must run each time round, so call A$=INKEY$ first.
+    10 CLS:X=16
+    20 A$=INKEY$
+    30 IF PEEK(343)=247 AND X>0 THEN X=X-1
+    40 IF PEEK(344)=247 AND X<30 THEN X=X+1
+    50 PRINT@448+X," A ";
+    60 GOTO 20
+= RANDOM NUMBERS | random rnd dice chance shuffle guess lottery coin
+RND(N) gives a whole number from 1 to N: a die is RND(6). RND(0) gives a fraction from 0 to 1. RND(1) is always 1, so never write INT(RND(1)*6)+1. There is no RANDOMIZE: start with X=RND(-TIMER) for different numbers each run.
+    10 X=RND(-TIMER)
+    20 PRINT "DIE";RND(6)
+    30 PRINT "FROM 5 TO 15:";RND(11)+4
+    40 IF RND(2)=1 THEN PRINT "HEADS" ELSE PRINT "TAILS"
+= SHUFFLING | shuffle deck cards random order deal lotto
+To shuffle, swap each place with a random one, using a spare variable. There is no SWAP.
+    10 X=RND(-TIMER):DIM D(52)
+    20 FOR I=1 TO 52:D(I)=I:NEXT I
+    30 FOR I=52 TO 2 STEP -1
+    40 J=RND(I):T=D(I):D(I)=D(J):D(J)=T
+    50 NEXT I
+    60 FOR I=1 TO 5:PRINT D(I);:NEXT I
+= IF THEN ELSE | if then else condition compare and or not
+IF, THEN and ELSE all stand on one line; there is no END IF and no block IF. Several statements after THEN are joined with colons, and all of them depend on the IF. For longer choices jump with GOTO or GOSUB. Compare with = <> < > <= >=, join with AND, OR, NOT.
+    10 A=5
+    20 IF A>3 AND A<9 THEN PRINT "MIDDLE":B=1 ELSE PRINT "OUTSIDE":B=0
+    30 IF B=1 THEN GOSUB 100
+    40 END
+    100 PRINT "SUBROUTINE":RETURN
+= LOOPS | for next loop repeat step count while until times
+FOR I=1 TO 10 STEP 2 ... NEXT I. Count down with STEP -1. There is no WHILE, DO or REPEAT: test with IF and GOTO. Leave a FOR loop early by setting its variable to the end value, not by jumping out again and again.
+    10 FOR I=10 TO 1 STEP -1:PRINT I;:NEXT I:PRINT
+    20 N=1
+    30 IF N>100 THEN 60
+    40 PRINT N;:N=N*2
+    50 GOTO 30
+    60 PRINT "DONE"
+= SUBROUTINES AND MENUS | gosub return menu on goto choose option subroutine
+GOSUB n runs lines until RETURN. Put END before the subroutines so the program does not fall into them. ON N GOTO 100,200,300 or ON N GOSUB picks by number.
+    10 CLS:PRINT "1 ADD":PRINT "2 MULTIPLY":PRINT "3 QUIT"
+    20 INPUT "CHOICE";C
+    30 IF C<1 OR C>3 THEN 20
+    40 ON C GOSUB 100,200,300
+    50 GOTO 20
+    100 INPUT "TWO NUMBERS";A,B:PRINT A+B:RETURN
+    200 INPUT "TWO NUMBERS";A,B:PRINT A*B:RETURN
+    300 END
+= DATA | data read restore list table words quiz questions
+READ takes the next DATA item; RESTORE goes back to the first. Reading past the end is ?OD ERROR, so end with a marker or count. Text with commas or colons needs quotes.
+    10 READ Q$,A$
+    20 IF Q$="END" THEN 60
+    30 PRINT Q$;:INPUT R$
+    40 IF R$=A$ THEN PRINT "RIGHT!":S=S+1 ELSE PRINT "NO: ";A$
+    50 GOTO 10
+    60 PRINT "SCORE";S
+    70 DATA CAPITAL OF FRANCE,PARIS,CAPITAL OF ITALY,ROME,END,END
+= STRINGS | string left right mid len instr letter word text reverse chr asc
+LEFT$(A$,N), RIGHT$(A$,N), MID$(A$,P,N), LEN(A$), INSTR(P,A$,B$) (0 if not found), CHR$(N), ASC(A$), STR$(N) (a leading space for positives), VAL(A$), STRING$(N,CODE or "C"). Join with +. There is no SPACE$ (use STRING$(N,32)) and no UCASE$. MID$(A$,3,1)="X" may replace a character.
+    10 A$="COLOR COMPUTER":B$=""
+    20 FOR I=LEN(A$) TO 1 STEP -1
+    30 B$=B$+MID$(A$,I,1)
+    40 NEXT I
+    50 PRINT B$
+    60 PRINT INSTR(1,A$,"COMP");LEN(A$);ASC("A");CHR$(65)
+= NUMBERS AND MATH | math int sqr sin cos tan abs round power sum average mod remainder divide
++ - * / and ^ for powers. INT rounds down; round to 2 places with INT(X*100+.5)/100. There is no MOD: the remainder is A-INT(A/B)*B. SQR, ABS, SGN, SIN, COS, TAN, ATN, EXP, LOG (natural). Angles are radians: degrees*.0174533. HEX$(N) and &HFF for hexadecimal. Numbers hold 9 digits.
+    10 A=17:B=5
+    20 PRINT "REMAINDER";A-INT(A/B)*B
+    30 PRINT INT(3.14159*100+.5)/100
+    40 PRINT SIN(90*.0174533);SQR(81);2^10
+    50 PRINT HEX$(255);&HFF
+= DEF FN | function define def fn formula
+DEF FNA(X)=formula makes a function of one number, on one line; call it as FNA(5). Define it before using it.
+    10 DEF FNR(X)=INT(X*100+.5)/100
+    20 DEF FNM(X)=X-INT(X/7)*7
+    30 PRINT FNR(2.71828);FNM(23)
+= SORTING | sort order alphabet highest lowest bubble rank list
+Sort by comparing neighbours and swapping with a spare variable. Works for strings too.
+    10 DIM A(10):N=10
+    20 FOR I=1 TO N:A(I)=RND(100):NEXT I
+    30 F=0
+    40 FOR I=1 TO N-1
+    50 IF A(I)>A(I+1) THEN T=A(I):A(I)=A(I+1):A(I+1)=T:F=1
+    60 NEXT I
+    70 IF F=1 THEN 30
+    80 FOR I=1 TO N:PRINT A(I);:NEXT I
+= TIMER AND DELAYS | timer time wait delay pause second clock countdown stopwatch speed
+TIMER counts 60ths of a second from 0 to 65535; set it with TIMER=0. Wait one second: TIMER=0 then loop until TIMER>59. A plain delay is FOR T=1 TO 460:NEXT T, about one second. There is no SLEEP, PAUSE, TIME$ or DATE$. Sound and disk use stop the TIMER for a while.
+    10 FOR S=5 TO 1 STEP -1
+    20 PRINT@240,S;:TIMER=0
+    30 IF TIMER<60 THEN 30
+    40 NEXT S
+    50 PRINT "GO!"
+= SOUND | sound beep tone noise effect laser explosion siren alarm
+SOUND tone,length: tone 1 to 255 (89 is middle C), length 1 to 255 (16 is about a second). The program waits while it sounds, so keep it 1 in games. A falling tone is a laser, random tones an explosion.
+    10 FOR T=200 TO 100 STEP -10:SOUND T,1:NEXT T
+    20 FOR I=1 TO 8:SOUND RND(60),1:NEXT I
+    30 SOUND 89,8
+= PLAY MUSIC | music play song tune melody notes octave tempo piano
+PLAY "string": notes A to G, # or + sharp, - flat; O1 to O5 octave (O2 at first); L length (L4 quarter, L8 eighth, L2 half, L1 whole, a dot adds half); T1 to T255 tempo (T2 at first, higher is faster); V0 to V31 volume; P4 a quarter rest. Keep each string under 255 characters.
+    10 PLAY "T4O2L4CCGGAAL2G"
+    20 PLAY "L4FFEEDDL2C"
+    30 PLAY "V31O3L8CDEP8EDC"
+= LOW RESOLUTION GRAPHICS | set reset point blocks low resolution text colors lores semigraphics
+SET(X,Y,C) lights a block on the text screen: X 0 to 63, Y 0 to 31, color C 0 to 8. RESET(X,Y) turns it off (black). POINT(X,Y) gives the color, 0 if off, -1 if there is a letter there. Start with CLS0 for a black screen. Blocks and text mix, no SCREEN is needed; good for quick games.
+    10 CLS0
+    20 FOR X=0 TO 63:SET(X,0,3):SET(X,31,3):NEXT X
+    30 FOR Y=0 TO 31:SET(0,Y,3):SET(63,Y,3):NEXT Y
+    40 FOR I=1 TO 50:SET(RND(62),RND(30),RND(8)):NEXT I
+    50 IF POINT(0,0)=3 THEN SOUND 100,1
+    60 GOTO 60
+= COLORED BLOCK CHARACTERS | chr$ graphics character block color text screen sprite
+CHR$(128+16*(C-1)+P) prints a colored block: C color 1 to 8, P pattern 0 to 15 (15 is solid, 0 black). CHR$(143) is solid green, 159 yellow, 175 blue, 191 red, 207 buff, 223 cyan, 239 magenta, 255 orange. Good for bars, walls and players with PRINT@.
+    10 CLS0
+    20 FOR C=1 TO 8
+    30 PRINT@C*32,STRING$(C*3,CHR$(128+16*(C-1)+15));
+    40 NEXT C
+= HIGH RESOLUTION GRAPHICS | pmode screen graphics draw picture high resolution pcls color hires
+Order: PMODE m,1 then PCLS then SCREEN 1,s to show it. All coordinates are X 0 to 255, Y 0 to 191 in every mode. PMODE 3 has 4 colors, PMODE 4 has 2 colors and the finest detail. SCREEN 1,0: PMODE 3 colors 1 green 2 yellow 3 blue 4 red; PMODE 4 colors 0 black 1 green. SCREEN 1,1: PMODE 3 colors 5 buff 6 cyan 7 magenta 8 orange; PMODE 4 colors 0 black 5 buff. COLOR f,b sets drawing and background colors; PCLS c clears to c. PRINT does not show on this screen, and BASIC goes back to text when the program ends, so finish with a loop that waits for a key.
+    10 PMODE 3,1:PCLS 1:SCREEN 1,0
+    20 COLOR 4,1
+    30 LINE(20,20)-(235,170),PSET,B
+    40 CIRCLE(128,96),50,3
+    50 PAINT(128,96),2,3
+    60 IF INKEY$="" THEN 60
+= LINE AND BOXES | line box rectangle square triangle draw frame filled
+LINE(X1,Y1)-(X2,Y2),PSET draws in the COLOR foreground; PRESET draws in the background color, which erases. Add ,B for a box, ,BF for a filled box. PSET is required, and there is no color number in LINE: use COLOR first. LINE-(X,Y),PSET goes on from the last point.
+    10 PMODE 4,1:PCLS:SCREEN 1,1
+    20 LINE(10,10)-(100,80),PSET,B
+    30 LINE(120,10)-(240,80),PSET,BF
+    40 LINE(128,100)-(60,180),PSET:LINE-(196,180),PSET:LINE-(128,100),PSET
+    50 IF INKEY$="" THEN 50
+= CIRCLE AND PAINT | circle ellipse arc paint fill ball sun face round
+CIRCLE(X,Y),R,C,H,S,E: radius R, color C, height/width ratio H (1 round, below 1 flat, above 1 tall), start S and end E from 0 to 1 (0 at three o'clock, clockwise) for arcs. H must be given for an arc. PAINT(X,Y),C,B fills with color C up to a border of color B; the point must be inside a closed shape drawn in B, or it spills over the screen.
+    10 PMODE 3,1:PCLS 1:SCREEN 1,0
+    20 CIRCLE(128,96),70,4:PAINT(128,96),2,4
+    30 CIRCLE(105,80),8,4:CIRCLE(151,80),8,4
+    40 CIRCLE(128,100),35,4,1,.1,.4
+    50 IF INKEY$="" THEN 50
+= POINTS | pset preset ppoint pixel plot graph dot star curve
+PSET(X,Y,C) sets a point, PRESET(X,Y) clears it, PPOINT(X,Y) reads its color. Plot a curve with a loop.
+    10 PMODE 4,1:PCLS:SCREEN 1,1
+    20 LINE(0,96)-(255,96),PSET
+    30 FOR X=0 TO 255
+    40 PSET(X,96-60*SIN(X/20),5)
+    50 NEXT X
+    60 IF PPOINT(0,96)=5 THEN SOUND 150,1
+    70 IF INKEY$="" THEN 70
+= DRAW | draw shape turtle rotate angle scale string rocket ship letters
+DRAW "string" moves a pen: U D L R by n points; E up-right, F down-right, G down-left, H up-left; M x,y goes to a point; M+x,-y moves by an amount; B before a move does not draw; N comes back after it; C n color; S n scale in quarters (S4 normal, S8 double); A0 to A3 turns by 90 degrees. Start with BM x,y. Put a number in with STR$ or a string: DRAW "BM"+STR$(X)+","+STR$(Y)+S$.
+    10 PMODE 4,1:PCLS:SCREEN 1,1
+    20 S$="U20E10F10D20L20BR5D5R10U5"
+    30 FOR X=20 TO 200 STEP 60
+    40 DRAW "BM"+STR$(X)+",120"+S$
+    50 NEXT X
+    60 DRAW "S8BM100,60R10D10L10U10S4"
+    70 IF INKEY$="" THEN 70
+= MOVING PICTURES GET PUT | get put sprite animation move picture copy array animate
+GET(X1,Y1)-(X2,Y2),A,G copies a rectangle into a DIMmed array; PUT(X1,Y1)-(X2,Y2),A,PSET puts it back at a rectangle of the same size. DIM A(W,H) with the width and height is always enough. Leave a blank edge around the picture and moving it by less than that wipes the old one.
+    10 PMODE 4,1:PCLS:SCREEN 1,1
+    20 DIM A(20,20)
+    30 CIRCLE(10,10),7:PAINT(10,10),5,5
+    40 GET(0,0)-(20,20),A,G:PCLS
+    50 FOR X=0 TO 230 STEP 2
+    60 PUT(X,80)-(X+20,100),A,PSET
+    70 NEXT X
+    80 GOTO 50
+= PAGE FLIPPING | pcopy pclear page flip smooth animation buffer pages
+There are 8 graphics pages of 1536 bytes; 4 are kept at first. PMODE 4 and PMODE 3 use 4, PMODE 2 and 1 use 2, PMODE 0 uses 1. PCLEAR 8 (first line) makes room for two PMODE 4 pictures. PMODE 4,1 draws on the first, PMODE 4,5 on the second; SCREEN 1,s shows the one chosen by the last PMODE. PCOPY 1 TO 5 copies a page.
+    10 PCLEAR 8
+    20 PMODE 4,5:PCLS:CIRCLE(128,96),40
+    30 PMODE 4,1:PCLS:CIRCLE(128,96),60:SCREEN 1,1
+    40 FOR I=1 TO 10
+    50 PMODE 4,1:SCREEN 1,1:FOR T=1 TO 100:NEXT T
+    60 PMODE 4,5:SCREEN 1,1:FOR T=1 TO 100:NEXT T
+    70 NEXT I
+= WORDS ON THE GRAPHICS SCREEN | text on graphics letters score hires screen write label
+PRINT cannot write on the PMODE screen. Draw letters with DRAW strings kept in an array, or show the words on the text screen (SCREEN 0,0) before or after the picture. A few digits drawn with DRAW are enough for a score.
+    10 DIM D$(9):FOR I=0 TO 9:READ D$(I):NEXT I
+    20 PMODE 4,1:PCLS:SCREEN 1,1
+    30 N=305:N$=MID$(STR$(N),2)
+    40 FOR I=1 TO LEN(N$)
+    50 DRAW "BM"+STR$(I*12)+",20"+D$(VAL(MID$(N$,I,1)))
+    60 NEXT I
+    70 IF INKEY$="" THEN 70
+    80 DATA U8R6D8L6,BR3U8,NR6U4R6U4L6,R6U4NL6U4L6,BR6U8BL6D4R6
+    90 DATA R6U4L6U4R6,U8R6BD4L6BD4R6U4,BU8R6D8,U8R6D8L6BU4R6,BR6U8L6D4R6
+= JOYSTICK | joystick button fire paddle joystk
+JOYSTK(0) right stick left-right, JOYSTK(1) right up-down, JOYSTK(2) and JOYSTK(3) the left stick; each 0 to 63. JOYSTK(0) must be read first, for it reads them all. The right button: P=PEEK(65280): pressed when P=126 or P=254. The left button: 125 or 253.
+    10 CLS0
+    20 X=JOYSTK(0):Y=INT(JOYSTK(1)/2)
+    30 SET(X,Y,4)
+    40 P=PEEK(65280):IF P=126 OR P=254 THEN CLS0
+    50 GOTO 20
+= DISK FILES IN ORDER | disk file save data open close write read sequential print# input# eof high score
+OPEN "O",#1,"NAME/DAT" makes a file (replacing an old one); PRINT#1,A$ writes; CLOSE#1 finishes it. OPEN "I",#1,"NAME/DAT" reads; INPUT#1,A$ or LINE INPUT#1,A$; EOF(1) is -1 at the end. Buffers 1 to 15 are disk (two at a time unless FILES n), #-1 the cassette, #-2 the printer. Write one value per PRINT#1. Names are up to 8 letters, / and a 3 letter extension, and :drive if not drive 0. Opening a missing file to read is ?NE ERROR and there is no ON ERROR, so make the file first.
+    10 OPEN "O",#1,"SCORES/DAT"
+    20 PRINT#1,"ANN":PRINT#1,500
+    30 PRINT#1,"BOB":PRINT#1,350
+    40 CLOSE#1
+    50 OPEN "I",#1,"SCORES/DAT"
+    60 IF EOF(1) THEN 90
+    70 INPUT#1,N$,S:PRINT N$,S
+    80 GOTO 60
+    90 CLOSE#1
+= DISK FILES BY RECORD | direct access record field lset rset get put database mkn$ cvn random access address book
+OPEN "D",#1,"NAME/DAT",length opens a direct file. FIELD #1,20 AS N$,5 AS B$ lays out the record; fill with LSET N$=X$ or RSET, numbers as LSET B$=MKN$(V) (5 bytes); PUT #1,R writes record R; GET #1,R reads it, CVN(B$) makes the number again. LOF(1) is the last record. Do not assign to field names except with LSET and RSET.
+    10 OPEN "D",#1,"BOOK/DAT",25
+    20 FIELD #1,20 AS N$,5 AS B$
+    30 LSET N$="ANN":LSET B$=MKN$(12.5):PUT #1,1
+    40 LSET N$="BOB":LSET B$=MKN$(99):PUT #1,2
+    50 FOR R=1 TO LOF(1)
+    60 GET #1,R:PRINT N$;CVN(B$)
+    70 NEXT R
+    80 CLOSE#1
+= DISK COMMANDS | dir load save kill rename copy free verify drive disk directory merge backup dskini
+DIR lists the disk; SAVE"NAME" saves, SAVE"NAME",A in ASCII; LOAD"NAME"; RUN"NAME"; KILL"NAME/BAS" erases (needs the extension); RENAME"A/BAS" TO "B/BAS"; COPY"A/BAS" TO "B/BAS"; FREE(0) free granules of 68; DRIVE n picks the drive; MERGE"NAME" adds an ASCII program; DSKINI0 formats. LOADM"NAME":EXEC runs machine language.
+    10 PRINT "FREE GRANULES:";FREE(0)
+    20 DIR
+= PRINTER | printer print paper llist hardcopy
+PRINT#-2,"TEXT" prints on the printer and LLIST lists the program there. There is no LPRINT. Without a printer the program waits.
+= PEEK POKE AND MEMORY | peek poke memory address machine language exec usr speed fast fill screen
+PEEK(A) reads a byte, POKE A,V (0 to 255) writes one. Text screen: 1024 to 1535, row*32+column+1024. POKE 65495,0 doubles the speed on most CoCos and POKE 65494,0 puts it back; do that before disk, sound or printer use. MEM is the free memory. EXEC address runs machine language; EXEC 44539 waits for a key. CLEAR 200,&H6FFF keeps memory above for machine code.
+    10 CLS
+    20 FOR A=1024 TO 1055:POKE A,143+16*RND(7):NEXT A
+    30 PRINT@64,PEEK(1024);MEM
+= SCREEN COLORS AND ORANGE TEXT | text color orange background screen lowercase inverse
+Letters are always black on green; SCREEN 0,1 makes the text screen orange until the next line is input or CLS is not enough to undo it. PRINT cannot change letter colors. Lowercase letters show as reversed (green on black) capitals, handy for titles.
+    10 CLS:SCREEN 0,1
+    20 PRINT@235,"ORANGE!";
+    30 FOR T=1 TO 900:NEXT T
+= GAME LOOP ON THE TEXT SCREEN | game loop text screen player enemy falling dodge shoot collision score lives scroll
+Draw with PRINT@ or POKE, read INKEY$ once each time round, move, check for hits, repeat. Keep the loop short; BASIC does about 100 simple statements a second... so move few things. PEEK(1024+P) tells what is on the screen at position P, a cheap collision test (96 is a space on a cleared screen, 106 a star). Printing at 480 to 511 and going past it scrolls the screen up: an easy road or star field.
+    10 CLS:X=RND(-TIMER):X=16:S=0
+    20 PRINT@480+RND(31)-1,"*"
+    30 A$=INKEY$
+    40 IF A$=CHR$(8) AND X>0 THEN X=X-1
+    50 IF A$=CHR$(9) AND X<31 THEN X=X+1
+    60 IF PEEK(1024+64+X)=106 THEN 100
+    70 PRINT@64+X,"V";
+    80 S=S+1:GOTO 20
+    100 SOUND 20,5:PRINT@228,"CRASH! SCORE";S
+= SHOOTING AND SEVERAL THINGS AT ONCE | shoot bullet missile alien invader fire enemies arrays space
+Keep each thing's place in variables or arrays, and a flag for whether it is in use. Each time round move every one a step: erase, change, draw. One shot at a time keeps it quick.
+    10 CLS:X=16:E=5:D=1:F=0:S=0
+    20 A$=INKEY$
+    30 IF A$=CHR$(8) AND X>1 THEN X=X-1
+    40 IF A$=CHR$(9) AND X<30 THEN X=X+1
+    50 IF A$=" " AND F=0 THEN F=1:M=X:Y=13
+    60 PRINT@448+X-1," A ";
+    70 PRINT@32+E," ";:E=E+D:IF E<1 OR E>29 THEN D=-D
+    80 PRINT@32+E,"W";
+    90 IF F=0 THEN 20
+    100 PRINT@Y*32+M," ";:Y=Y-1
+    110 IF Y=1 AND ABS(M-E)<2 THEN S=S+10:SOUND 200,1:PRINT@0,"SCORE";S;:F=0:GOTO 20
+    120 IF Y<1 THEN F=0:GOTO 20
+    130 PRINT@Y*32+M,"!";:GOTO 20
+= BOUNCING AND MOVING ON GRAPHICS | bounce ball move pong paddle animation graphics velocity
+Keep position X,Y and speed DX,DY; reverse the speed at the edges. Erase by drawing again in the background color. On the text screen SET and RESET are quickest.
+    10 CLS0:X=10:Y=10:DX=1:DY=1
+    20 RESET(X,Y)
+    30 X=X+DX:Y=Y+DY
+    40 IF X<1 OR X>62 THEN DX=-DX:SOUND 150,1
+    50 IF Y<1 OR Y>30 THEN DY=-DY:SOUND 100,1
+    60 SET(X,Y,2)
+    70 GOTO 20
+= ADVENTURE GAMES | adventure room text story north south inventory take go maze map
+Keep rooms in DATA: a description and the room numbers to the north, south, east and west (0 for no way). Read them into arrays. Take the first letter of the order.
+    10 CLEAR 1000:DIM R$(3),N(3),S(3)
+    20 FOR I=1 TO 3:READ R$(I),N(I),S(I):NEXT I
+    30 R=1
+    40 PRINT:PRINT "YOU ARE IN ";R$(R)
+    50 INPUT "N, S OR Q";A$:A$=LEFT$(A$,1)
+    60 IF A$="Q" THEN END
+    70 G=0:IF A$="N" THEN G=N(R)
+    80 IF A$="S" THEN G=S(R)
+    90 IF G=0 THEN PRINT "YOU CANNOT GO THERE." ELSE R=G
+    100 GOTO 40
+    110 DATA A DARK CAVE,2,0,A LONG TUNNEL,3,1,A ROOM OF GOLD,0,2
+= ERROR CODES | error message bug fix ?sn ?fc ?tm ?ul ?bs ?od ?os ?om ?nf ?rg ?dd ?ls ?st
+SN syntax: a misspelled word, missing colon or parenthesis, or a variable name with a BASIC word in it. FC a number out of range: SET, PRINT@, CIRCLE, CHR$, MID$ or SOUND with 0. UL a GOTO or GOSUB to a missing line. TM text and number mixed. BS subscript too large, needs DIM. DD DIM twice, or DIM in a loop. OD out of DATA. OS string space: CLEAR 1000 at the start. NF NEXT without FOR. RG RETURN without GOSUB: END is missing before the subroutines. /0 division by zero. OV number too large. LS string over 255. OM memory full. NE file not found. AO file already open. DF disk full. IE read past the end of a file. NO file not open. FM wrong file kind.
+= WORDS THIS BASIC DOES NOT HAVE | while wend randomize locate swap mod select case sub function elseif sleep not available
+Not in this BASIC: WHILE, WEND, DO, LOOP, REPEAT, UNTIL, SELECT CASE, SUB, FUNCTION, CALL, END IF, ELSEIF, LOCATE (use PRINT@), RANDOMIZE (use X=RND(-TIMER)), SWAP, MOD, SPACE$, UCASE$, TIME$, DATE$, LPRINT, SLEEP, ON ERROR, WRITE, INPUT$, BEEP (use SOUND), OCT$, FIX, CINT, DEFINT, % integers. HCOLOR, HLINE, HPRINT, WIDTH, PALETTE and ATTR are for the CoCo 3 only.
+= SAVING MEMORY AND SPEED | speed fast slow memory optimize quicker
+Put the busiest lines first, use one letter variables, leave out REM in loops, join statements with colons, keep constants in variables. NEXT without its variable is quicker. POKE 65495,0 doubles the speed (POKE 65494,0 to go back).

@@ -1,0 +1,10 @@
+#!/bin/sh
+# cococode               the window
+# cococode --status | --setup | --stop      the same without it
+# cococode --uninstall   takes the program away
+APP="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+case "$1" in
+    "") exec python3 "$APP/app/window.py" ;;
+    --uninstall) exec sh "$APP/app/uninstall.sh" "$APP" ;;
+    *) exec python3 "$APP/app/setup.py" "$@" ;;
+esac
